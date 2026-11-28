@@ -95,6 +95,16 @@ a,button{touch-action:manipulation}
 #cat .z2{animation-delay:1.8s}
 #cat .z3{animation-delay:3.6s}
 @keyframes zdrift{0%{opacity:0;transform:translate(0,3px)}22%{opacity:.9}100%{opacity:0;transform:translate(8px,-17px)}}
+/* stove flames: always animate in the door opening; hide only when the fire video is actually playing */
+#stoveFire{transition:opacity .4s}
+#vFire.on ~ .deco #stoveFire{opacity:0}
+#stoveFire .f{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .7s ease-in-out infinite}
+#stoveFire .f2{animation-duration:.86s;animation-delay:-.22s}
+#stoveFire .f3{animation-duration:.62s;animation-delay:-.4s}
+#stoveFire .f4{animation-duration:.78s;animation-delay:-.55s}
+#stoveFire .glow{animation:glowpulse 1.4s ease-in-out infinite alternate}
+@keyframes flicker{0%,100%{transform:scale(1,.96) translateX(0)}40%{transform:scale(1.08,1.14) translateX(-1.2px)}70%{transform:scale(.94,.88) translateX(1px)}}
+@keyframes glowpulse{from{opacity:.7}to{opacity:1}}
 
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
@@ -151,6 +161,13 @@ a,button{touch-action:manipulation}
 .house>img,.house>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
 .house>video{opacity:0;will-change:opacity}
 .house>video.on{opacity:1}
+/* chimney smoke: CSS/SVG, visible from first paint, does not depend on video autoplay */
+.house>.smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.smoke .puff{transform-box:fill-box;transform-origin:50% 100%;animation:sdrift 3.8s ease-in-out infinite}
+.smoke .p2{animation-delay:-1.25s}
+.smoke .p3{animation-delay:-2.5s}
+.smoke .p4{animation-delay:-.6s}
+@keyframes sdrift{0%{opacity:0;transform:translate(0,10px) scale(.55)}16%{opacity:.85}100%{opacity:0;transform:translate(36px,-110px) scale(1.4)}}
 #vDoor.fade{transition:opacity .14s linear}
 #posterOpen{opacity:0;transition:opacity .45s ease}
 #vPush{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%;
@@ -206,6 +223,8 @@ a,button{touch-action:manipulation}
   .cat-breathe{animation:none}
   #cat .z{animation:none;opacity:.8}
   .slider.nudge .chev{animation:none}
+  .smoke .puff,#stoveFire .f,#stoveFire .glow{animation:none}
+  #stoveFire .glow{opacity:.85}
 }
 noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--font)}
 </style>
@@ -234,6 +253,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           <linearGradient id="mhTrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b072"/><stop offset="1" stop-color="#8a5629"/></linearGradient>
           <!-- clip for a mouse that pops out later: the arch opening plus the floor in front of it -->
           <clipPath id="mhClip"><path d="M62 504V490Q62 471 78 471Q94 471 94 490V504Z"/><rect x="44" y="503" width="70" height="44"/></clipPath>
+          <clipPath id="stoveClip"><path d="M790 477V434Q790 426 818 426Q846 426 846 434V477Q846 481 818 481Q790 481 790 477Z"/></clipPath>
+          <radialGradient id="flameGlow" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#ffe38a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9a2e" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
         </defs>
         <!-- MOUSE HOLE: left wall base, left of the tripod. Layers: trim (back) > dark opening > #mouseSlot (animate a mouse here) > crumbs -->
         <g id="mouseHole">
@@ -256,9 +277,9 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
             <path d="M85.2 517.6 86.7 517 87.2 517.9 85.7 518.4Z" fill="#f1c24c" stroke="#bf8a24" stroke-width=".4"/>
           </g>
         </g>
-        <!-- SLEEPING CAT on a round rug under the drone shelf, between the desk and the stove (warm firelight from the right) -->
+        <!-- SLEEPING CAT: plump cartoon loaf under the drone, between the desk and the stove (warm firelight from the right) -->
         <g id="cat">
-          <ellipse cx="682" cy="540" rx="62" ry="12" fill="rgba(40,20,6,.42)" filter="url(#decoBlur)"/>
+          <ellipse cx="684" cy="541" rx="62" ry="12" fill="rgba(40,20,6,.42)" filter="url(#decoBlur)"/>
           <g id="rug">
             <ellipse cx="684" cy="531.5" rx="56" ry="17" fill="#5f2419"/>
             <ellipse cx="684" cy="529.5" rx="56" ry="16.5" fill="#9b4431"/>
@@ -268,28 +289,46 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
             <path d="M704 519Q735 521 738 530" fill="none" stroke="rgba(255,176,90,.35)" stroke-width="2" stroke-linecap="round"/>
           </g>
           <g class="cat-breathe">
-            <path d="M716 525Q730 532 713 538Q690 543 667 536" fill="none" stroke="#14100e" stroke-width="7.5" stroke-linecap="round"/>
-            <ellipse cx="686" cy="522" rx="34" ry="14" fill="#15110f"/>
-            <path d="M667 511Q690 505 713 514" fill="none" stroke="#b86a3a" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M708 512Q722 517 719.5 527" fill="none" stroke="#d27a32" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M716 526Q729 532.500 714 538" fill="none" stroke="#c4682c" stroke-opacity=".4" stroke-width="1.2" stroke-linecap="round"/>
-            <path d="M645.500 520.500 647.500 508.500 657 516.500Z" fill="#14100e"/>
-            <path d="M657 516.500 666 508.500 668 520.500Z" fill="#14100e"/>
-            <path d="M648.300 516.500 649 512.500 653 516Z" fill="#3b211a"/>
-            <path d="M660 516 663.500 512.500 664.500 516.500Z" fill="#3b211a"/>
-            <ellipse cx="656.500" cy="526.500" rx="12" ry="10.500" fill="#1a1512"/>
-            <path d="M646 521Q656 516.500 667 521" fill="none" stroke="#b86a3a" stroke-opacity=".3" stroke-width="1.2"/>
-            <path d="M664.500 523Q668.500 528 664 533" fill="none" stroke="#d27a32" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>
-            <path class="eye-c" d="M648.600 526.200q2.200 2.200 4.400 0" fill="none" stroke="#e9c52f" stroke-width="1.300" stroke-linecap="round"/>
-            <path class="eye-c eye-r" d="M659.300 526.200q2.200 2.200 4.400 0" fill="none" stroke="#e9c52f" stroke-width="1.300" stroke-linecap="round"/>
-            <g class="eye-open"><ellipse cx="661.500" cy="526" rx="2.900" ry="2.400" fill="#ffd21f"/><ellipse cx="661.500" cy="526" rx=".8" ry="2" fill="#100a07"/></g>
-            <ellipse cx="656.500" cy="530.200" rx="1.200" ry=".8" fill="#4a2a28"/>
+            <!-- chunky tail: a fat rounded stroke curling against the rump -->
+            <path d="M726 510c28-6 44 10 38 28-6 16-24 20-34 10" fill="none" stroke="#1c1613" stroke-width="16" stroke-linecap="round"/>
+            <path d="M748 508c16 8 20 22 10 32" fill="none" stroke="#e08a3a" stroke-opacity=".45" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- plump loaf body, sitting on the rug -->
+            <ellipse cx="694" cy="516" rx="54" ry="30" fill="#1c1613"/>
+            <ellipse cx="694" cy="532" rx="40" ry="9" fill="#0c0a09" opacity=".28"/>
+            <ellipse cx="682" cy="506" rx="30" ry="13" fill="#fff" opacity=".07"/>
+            <path d="M730 502c16 12 18 26 8 40" fill="none" stroke="#e08a3a" stroke-opacity=".45" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- big round head tucked into the loaf -->
+            <circle cx="648" cy="510" r="27" fill="#1c1613"/>
+            <ellipse cx="640" cy="502" rx="13" ry="8" fill="#fff" opacity=".08"/>
+            <path d="M670 502c6 8 6 18 0 26" fill="none" stroke="#d27a32" stroke-opacity=".38" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- small ear triangles -->
+            <path d="M628 498Q624 478 646 492Z" fill="#1c1613"/>
+            <path d="M654 490Q676 476 672 498Z" fill="#1c1613"/>
+            <path d="M630 494Q628 484 642 492Z" fill="#4a2a24"/>
+            <path d="M658 492Q670 482 668 494Z" fill="#4a2a24"/>
+            <!-- closed yellow eyes; peek opens the right one -->
+            <path class="eye-c" d="M636 510q6.5 6 13 0" fill="none" stroke="#ffd21f" stroke-width="2.3" stroke-linecap="round"/>
+            <path class="eye-c eye-r" d="M658 510q6.5 6 13 0" fill="none" stroke="#ffd21f" stroke-width="2.3" stroke-linecap="round"/>
+            <g class="eye-open"><ellipse cx="664.5" cy="510.5" rx="5.4" ry="4.6" fill="#ffd21f"/><ellipse cx="665.2" cy="510.5" rx="1.7" ry="3.4" fill="#120c08"/></g>
+            <ellipse cx="653" cy="518.5" rx="2.4" ry="1.7" fill="#3a2220"/>
+            <path d="M653 520.2q3.4 3.4 6.6 0" fill="none" stroke="#3a2220" stroke-width=".9" stroke-linecap="round" opacity=".75"/>
+            <!-- tucked paws -->
+            <ellipse cx="664" cy="536" rx="10" ry="6" fill="#151210"/>
+            <ellipse cx="682" cy="537" rx="10" ry="6" fill="#151210"/>
           </g>
           <g class="zzz" fill="#fff0cf" stroke="rgba(70,35,8,.6)" stroke-width=".6" font-weight="800" font-family="ui-rounded,'SF Pro Rounded',system-ui,sans-serif" paint-order="stroke">
-            <text class="z z1" x="662" y="503" font-size="8">z</text>
-            <text class="z z2" x="668" y="497" font-size="10">z</text>
-            <text class="z z3" x="676" y="489" font-size="12">z</text>
+            <text class="z z1" x="630" y="478" font-size="9">z</text>
+            <text class="z z2" x="636" y="470" font-size="11">z</text>
+            <text class="z z3" x="646" y="460" font-size="13">z</text>
           </g>
+        </g>
+        <!-- CSS stove flames, clipped to the door opening. Video fire, when it actually plays, hides this group. -->
+        <g id="stoveFire" clip-path="url(#stoveClip)">
+          <ellipse class="glow" cx="818" cy="470" rx="28" ry="18" fill="url(#flameGlow)"/>
+          <path class="f f1" d="M818 478C809 469 806 458 813 448C817 458 822 458 820 447C827 458 829 469 818 478Z" fill="#ffd36a" fill-opacity=".72"/>
+          <path class="f f2" d="M807 478C800 469 798 458 805 449C809 458 813 458 811 449C816 458 818 469 807 478Z" fill="#ff9a32" fill-opacity=".7"/>
+          <path class="f f3" d="M830 478C823 469 823 458 829 450C831 458 835 458 833 449C838 458 840 469 830 478Z" fill="#ffb347" fill-opacity=".7"/>
+          <path class="f f4" d="M818 478C813 471 813 462 818 455C820 462 823 462 821 455C825 462 825 471 818 478Z" fill="#fff6c2" fill-opacity=".8"/>
         </g>
       </svg>
       <a class="hs" href="#/social" data-sec="social" style="--cx:207;--cy:228;--w:44;--h:140"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
@@ -318,6 +357,15 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     <img id="posterOpen" src="assets/video/poster-open.webp" width="1024" height="1024" alt="" decoding="async">
     <video id="vClosed" muted autoplay playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
     <video id="vDoor" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <svg class="smoke" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <defs><filter id="smokeBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+      <g class="puffs" filter="url(#smokeBlur)" fill="#f3e2d0">
+        <ellipse class="puff p1" cx="692" cy="176" rx="18" ry="22"/>
+        <ellipse class="puff p2" cx="704" cy="156" rx="22" ry="26"/>
+        <ellipse class="puff p3" cx="718" cy="132" rx="26" ry="30"/>
+        <ellipse class="puff p4" cx="698" cy="166" rx="15" ry="18"/>
+      </g>
+    </svg>
   </button>
   <video id="vPush" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   <div class="call" aria-hidden="true">Tap the door</div>
@@ -608,7 +656,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     await sleep(550); await fadeOut(600);
   }
 
-  async function runVideo() {
+  async function runVideo(budget = 4500) {
     attach('door'); attach('push');
     // 1) closed loop -> door-open. Seamless at the loop boundary; otherwise a <150ms dissolve (only the smoke differs). The closed clip stays visible until the door is playing.
     if (doorStart) { if (!(await doorStart)) throw new Error('door refused'); await framePresented(vDoor); vDoor.classList.add('on'); }
@@ -617,7 +665,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         await new Promise(res => (function t() { (vClosed.duration - vClosed.currentTime <= .045 || vClosed.currentTime < .1) ? res() : requestAnimationFrame(t); })());
       if (closedPlaying) vDoor.classList.add('fade');
       vDoor.playbackRate = RATE;
-      if (!(await playClip(vDoor))) throw new Error('door did not start');
+      if (!(await playClip(vDoor, budget))) throw new Error('door did not start');
       vDoor.classList.add('on');
       if (closedPlaying) { await sleep(170); vClosed.pause(); vClosed.classList.remove('on'); }
     }
@@ -674,27 +722,30 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       doorStart = vDoor.play().then(() => true, () => false);
       vPush.play().then(() => { if (!vPush.__go) vPush.pause(); }, () => {});
     }
-    try { await runVideo(); } catch (e) { dbg('intro fallback: ' + e.message); console.info('intro fallback:', e.message); if (!introDone) await bail(); }
+    try {
+      const budget = kind === 'auto' ? Math.max(400, 2500 - performance.now()) : 4500;
+      await runVideo(budget);
+    } catch (e) { dbg('intro fallback: ' + e.message); console.info('intro fallback:', e.message); if (!introDone) await bail(); }
   }
 
   house.addEventListener('click', () => openDoor('tap'));
   $('#skip').addEventListener('click', () => openDoor('skip'));
 
-  // idle: closed-door loop with drifting smoke; the door opens by itself 2s after the page has loaded (or on tap / skip)
+  // idle: CSS chimney smoke is already drifting; try the closed-loop video, but NEVER wait on it to open the door.
+  // The door opens ~2s after navigation. If the clip is not playing by ~2.5s, openDoor falls back to a still/CSS path.
+  // A refused autoplay must not leave the visitor on a "Tap the door" prompt as the only way in.
   (async () => {
     if (!reduce && !introDone) {
       (async () => {
-        closedPlaying = await playClip(vClosed);
+        closedPlaying = await playClip(vClosed, 2000);
         if (closedPlaying) { vClosed.classList.add('on'); dbg('closed loop playing'); }
-        attach('door'); attach('push');                      // desktop warms these now; iOS only fetches once they are played
+        attach('door'); attach('push');
       })();
     }
-    await windowLoaded;
-    if (introDone || opened) return;
-    await sleep(2000);
-    if (introDone || opened) return;
-    if (vClosed.__refused) { intro.classList.add('ready'); dbg('autoplay refused: waiting for a tap'); return; }   // videos can only start from a tap here
-    openDoor('auto');
+    intro.classList.add('ready');
+    const inMs = Math.max(0, 2000 - performance.now());
+    dbg('auto-open in ' + Math.round(inMs) + 'ms');
+    timer = setTimeout(() => { if (!introDone && !opened) openDoor('auto'); }, inMs);
   })();
 
   route();   // a deep link such as #/photo skips the intro
