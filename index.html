@@ -95,16 +95,6 @@ a,button{touch-action:manipulation}
 #cat .z2{animation-delay:1.8s}
 #cat .z3{animation-delay:3.6s}
 @keyframes zdrift{0%{opacity:0;transform:translate(0,3px)}22%{opacity:.9}100%{opacity:0;transform:translate(8px,-17px)}}
-/* stove flames: always animate in the door opening; hide only when the fire video is actually playing */
-#stoveFire{transition:opacity .4s}
-#vFire.on ~ .deco #stoveFire{opacity:0}
-#stoveFire .f{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .7s ease-in-out infinite}
-#stoveFire .f2{animation-duration:.86s;animation-delay:-.22s}
-#stoveFire .f3{animation-duration:.62s;animation-delay:-.4s}
-#stoveFire .f4{animation-duration:.78s;animation-delay:-.55s}
-#stoveFire .glow{animation:glowpulse 1.4s ease-in-out infinite alternate}
-@keyframes flicker{0%,100%{transform:scale(1,.96) translateX(0)}40%{transform:scale(1.08,1.14) translateX(-1.2px)}70%{transform:scale(.94,.88) translateX(1px)}}
-@keyframes glowpulse{from{opacity:.7}to{opacity:1}}
 
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
@@ -161,13 +151,6 @@ a,button{touch-action:manipulation}
 .house>img,.house>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
 .house>video{opacity:0;will-change:opacity}
 .house>video.on{opacity:1}
-/* chimney smoke: CSS/SVG, visible from first paint, does not depend on video autoplay */
-.house>.smoke{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
-.smoke .puff{transform-box:fill-box;transform-origin:50% 100%;animation:sdrift 3.8s ease-in-out infinite}
-.smoke .p2{animation-delay:-1.25s}
-.smoke .p3{animation-delay:-2.5s}
-.smoke .p4{animation-delay:-.6s}
-@keyframes sdrift{0%{opacity:0;transform:translate(0,10px) scale(.55)}16%{opacity:.85}100%{opacity:0;transform:translate(36px,-110px) scale(1.4)}}
 #vDoor.fade{transition:opacity .14s linear}
 #posterOpen{opacity:0;transition:opacity .45s ease}
 #vPush{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%;
@@ -223,8 +206,6 @@ a,button{touch-action:manipulation}
   .cat-breathe{animation:none}
   #cat .z{animation:none;opacity:.8}
   .slider.nudge .chev{animation:none}
-  .smoke .puff,#stoveFire .f,#stoveFire .glow{animation:none}
-  #stoveFire .glow{opacity:.85}
 }
 noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--font)}
 </style>
@@ -253,8 +234,6 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           <linearGradient id="mhTrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b072"/><stop offset="1" stop-color="#8a5629"/></linearGradient>
           <!-- clip for a mouse that pops out later: the arch opening plus the floor in front of it -->
           <clipPath id="mhClip"><path d="M62 504V490Q62 471 78 471Q94 471 94 490V504Z"/><rect x="44" y="503" width="70" height="44"/></clipPath>
-          <clipPath id="stoveClip"><path d="M790 477V434Q790 426 818 426Q846 426 846 434V477Q846 481 818 481Q790 481 790 477Z"/></clipPath>
-          <radialGradient id="flameGlow" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#ffe38a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9a2e" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
         </defs>
         <!-- MOUSE HOLE: left wall base, left of the tripod. Layers: trim (back) > dark opening > #mouseSlot (animate a mouse here) > crumbs -->
         <g id="mouseHole">
@@ -322,14 +301,6 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
             <text class="z z3" x="646" y="460" font-size="13">z</text>
           </g>
         </g>
-        <!-- CSS stove flames, clipped to the door opening. Video fire, when it actually plays, hides this group. -->
-        <g id="stoveFire" clip-path="url(#stoveClip)">
-          <ellipse class="glow" cx="818" cy="470" rx="28" ry="18" fill="url(#flameGlow)"/>
-          <path class="f f1" d="M818 478C809 469 806 458 813 448C817 458 822 458 820 447C827 458 829 469 818 478Z" fill="#ffd36a" fill-opacity=".72"/>
-          <path class="f f2" d="M807 478C800 469 798 458 805 449C809 458 813 458 811 449C816 458 818 469 807 478Z" fill="#ff9a32" fill-opacity=".7"/>
-          <path class="f f3" d="M830 478C823 469 823 458 829 450C831 458 835 458 833 449C838 458 840 469 830 478Z" fill="#ffb347" fill-opacity=".7"/>
-          <path class="f f4" d="M818 478C813 471 813 462 818 455C820 462 823 462 821 455C825 462 825 471 818 478Z" fill="#fff6c2" fill-opacity=".8"/>
-        </g>
       </svg>
       <a class="hs" href="#/social" data-sec="social" style="--cx:207;--cy:228;--w:44;--h:140"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
       <a class="hs" href="#/photo"  data-sec="photo"  style="--cx:215;--cy:416;--w:140;--h:250"><span class="ring"></span><span class="dot"></span><span class="tag">Photo and Video</span></a>
@@ -357,15 +328,6 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     <img id="posterOpen" src="assets/video/poster-open.webp" width="1024" height="1024" alt="" decoding="async">
     <video id="vClosed" muted autoplay playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
     <video id="vDoor" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-    <svg class="smoke" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-      <defs><filter id="smokeBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>
-      <g class="puffs" filter="url(#smokeBlur)" fill="#f3e2d0">
-        <ellipse class="puff p1" cx="692" cy="176" rx="18" ry="22"/>
-        <ellipse class="puff p2" cx="704" cy="156" rx="22" ry="26"/>
-        <ellipse class="puff p3" cx="718" cy="132" rx="26" ry="30"/>
-        <ellipse class="puff p4" cx="698" cy="166" rx="15" ry="18"/>
-      </g>
-    </svg>
   </button>
   <video id="vPush" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   <div class="call" aria-hidden="true">Tap the door</div>
@@ -547,17 +509,15 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }
 
   /* ---- intro: real animation clips ----
-     closed-loop (smoke drifting) -> door-open -> push-in -> sharp interactive room.
-     iOS Safari ignores preload and never fires loadeddata until play() is called, so NOTHING here waits for loadeddata/canplay:
-     every clip is started with play() and counted as ready on its 'playing' event + a presented frame.
-     Geometry: the house videos are drawn S px wide; the push-in is drawn with its house (its frame height) the same S px,
-     then eased up to exactly the room scene's size, so every handoff lines up pixel-for-pixel. */
+     closed-loop (Nikita's original chimney smoke) -> door-open -> push-in -> sharp interactive room.
+     Timing is the pre-22191b9 original: door-open at RATE 1.1, push-in at PUSH 1.0 with smoothstep
+     scale, dissolve at 85% of the push-in over 800ms with cubic-bezier(0.22, 0.08, 0.25, 1).
+     No auto-open: a tap is the only way in, and play() runs inside that gesture so iOS allows it. */
   const house = $('#house'), wbg = $('#wbg'), roomImg = $('#roomImg'), sceneEl = $('#scene');
   const vClosed = $('#vClosed'), vDoor = $('#vDoor'), vPush = $('#vPush'), posterOpen = $('#posterOpen');
   const ua = navigator.userAgent;
   const apple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
   const mobile = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-  // phones get smaller H.264 encodes; Safari/iOS never gets VP9
   const EXT = (!apple && !mobile && document.createElement('video').canPlayType('video/webm; codecs="vp9"')) ? 'webm' : 'mp4';
   const SUF = mobile ? '-mobile' : '';
   const vFire = $('#vFire');
@@ -567,26 +527,56 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const windowLoaded = new Promise(res => document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true }));
   let closedPlaying = false, doorStart = null;
-  const RATE = 1.1;                                          // door-open plays 10% faster
-  const PUSH = 1.0;                                          // constant rate — changing it mid-clip hitches the camera
+  const RATE = 1.1;                                          // door-open plays 10% faster  (2.2s clip → 2.0s)
+  const PUSH = 1.0;                                          // push-in at natural speed     (3.0s clip)
   for (const v of [vClosed, vDoor, vPush, vFire]) watch(v);
   dbg(`ua=${ua.replace(/\(.*?\)/, '(…)').slice(0, 90)} mobile=${mobile} apple=${apple} ext=${EXT}${SUF} reduce=${reduce} vw=${innerWidth}x${innerHeight}`);
 
-  function attach(key) {                                     // sets src only; never waits for it to load
-    const [v, name] = key === 'fire' ? FIRE : CLIPS[key];
-    if (v.__att) return v; v.__att = true;
-    let ext = EXT, suf = SUF;
-    const srcOf = () => `assets/video/${name}${suf}.${ext}`;
+  function srcOf(name, ext, suf) { return `assets/video/${name}${suf}.${ext}`; }
+  function primeEl(v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+  }
+  function attach(key) {                                     // set src only; never wait for it to load
+    const [v, name] = key === 'fire' ? FIRE : CLIPS[key];
+    if (v.__att) return v;
+    v.__att = true;
+    let ext = EXT, suf = SUF;
+    primeEl(v);
+    const wanted = srcOf(name, ext, suf);
     v.addEventListener('error', () => {
-      if (!v.getAttribute('src') || introDone && v !== vFire) return;      // src was cleared on purpose
-      if (suf) suf = ''; else if (ext === 'webm') ext = 'mp4'; else return;
-      dbg(`${v.id}: error -> falling back to ${srcOf()}`);
-      v.src = srcOf(); v.load(); if (v.__want) v.play().catch(() => {});
+      const cur = (v.getAttribute('src') || '').split('?')[0];
+      // WebKit sometimes fires a late MEDIA_ERR_NETWORK (code 2) after the clip is already playing.
+      // Reloading a ready video stalls it at currentTime 0, so ignore those.
+      if (v.readyState >= 2) { dbg(`${v.id}: ignoring late error rs=${v.readyState} code=${v.error && v.error.code} on ${cur}`); return; }
+      if (!cur || cur !== wanted || (introDone && v !== vFire)) return;
+      let next = null;
+      if (cur.includes('-mobile')) next = srcOf(name, ext, '');
+      else if (cur.endsWith('.webm')) next = srcOf(name, 'mp4', '');
+      else return;
+      dbg(`${v.id}: error on ${cur} -> falling back to ${next}`);
+      v.src = next; v.load(); if (v.__want) v.play().catch(() => {});
     });
-    v.src = srcOf(); v.load();
+    v.src = wanted; v.load();
     return v;
+  }
+  function loadClip(key) {                                   // warms a clip; never blocks play()
+    const [v] = key === 'fire' ? FIRE : CLIPS[key];
+    attach(key);
+    if (v.readyState >= 2) return Promise.resolve(true);
+    if (v.__ready) return v.__ready;
+    return v.__ready = new Promise(res => {
+      let done = false;
+      const fin = ok => { if (!done) { done = true; res(ok); } };
+      v.addEventListener('loadeddata', () => fin(true), { once: true });
+      v.addEventListener('canplay', () => fin(true), { once: true });
+      v.addEventListener('error', () => setTimeout(() => fin(v.readyState >= 2), 0));
+      setTimeout(() => fin(v.readyState >= 2), 9000);
+    });
+  }
+  function tryPlay(v) {
+    primeEl(v); v.__want = true;
+    return v.play().then(() => true, e => { dbg(`${v.id}: play() rejected ${e && e.name}`); return false; });
   }
   function framePresented(v) {
     return new Promise(res => {
@@ -594,43 +584,36 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       else { let n = 0; (function t() { (v.currentTime > .03 || ++n > 15) ? res() : requestAnimationFrame(t); })(); }
     });
   }
-  function playClip(v, ms = 4500) {                          // true once playing with a frame on screen; false on refusal/timeout
-    attach(Object.keys(CLIPS).find(k => CLIPS[k][0] === v) || 'fire');
-    v.__want = true;
-    return new Promise(res => {
-      let done = false;
-      const fin = ok => { if (!done) { done = true; clearTimeout(tm); v.removeEventListener('playing', onPlaying); res(ok); } };
-      const onPlaying = () => framePresented(v).then(() => fin(true));
-      const tm = setTimeout(() => { dbg(`${v.id}: no 'playing' within ${ms}ms`); fin(false); }, ms);
-      v.addEventListener('playing', onPlaying);
-      const pr = v.play();
-      if (pr && pr.catch) pr.catch(e => { dbg(`${v.id}: play() rejected ${e.name}`); if (e.name === 'NotAllowedError') { v.__refused = true; fin(false); } });
-      if (!v.paused && v.readyState >= 3) onPlaying();
-    });
+  async function playClip(v) {                               // true once playing with a frame on screen; false if play() is refused
+    if (!(await tryPlay(v))) return false;
+    await framePresented(v); return true;
   }
-  async function prewarm(v) {                                // decode the first frame while hidden and pause where it stands; no seek (seeking drops WebKit back to readyState 2)
-    attach('push'); v.__want = true;
-    try { await Promise.race([v.play(), sleep(2500).then(() => { throw new Error('slow'); })]); await framePresented(v); } catch (e) { dbg(`${v.id}: prewarm failed ${e.message}`); return false; }
-    if (!v.__go) v.pause();
-    dbg(`${v.id}: prewarmed at ${v.currentTime.toFixed(2)}`); return true;
-  }
-  function nearEnd(v, margin) {                              // resolves near the end; rejects if the clip stops advancing (never jumps ahead)
-    return new Promise((res, rej) => {
-      let lastCt = -1, lastT = performance.now();
-      (function t() {
-        if (v.ended || v.duration - v.currentTime <= margin) return res();
-        const now = performance.now();
-        if (v.currentTime !== lastCt) { lastCt = v.currentTime; lastT = now; }
-        else if (now - lastT > 2000 && !document.hidden) return rej(new Error(v.id + ' stalled'));
-        requestAnimationFrame(t);
-      })();
-    });
+  function nearEnd(v, margin) {
+    return new Promise(res => (function t() { (v.ended || (v.duration && v.duration - v.currentTime <= margin)) ? res() : requestAnimationFrame(t); })());
   }
 
-  async function startFire() {                               // stove flames: starts at the hand-off so they are already moving
-    if (fireStarted || reduce) return; fireStarted = true;
-    try { attach('fire'); if (await playClip(vFire, 4000)) vFire.classList.add('on'); } catch (e) { console.info('fire loop unavailable'); }
+  function showFireFirstFrame() {                            // original fire-loop frame 0, not a CSS flame
+    if (fireStarted || reduce) return;
+    if (vFire.readyState >= 2) { try { vFire.pause(); } catch (e) {} vFire.classList.add('on'); }
   }
+  async function startFire() {                               // stove flames from Nikita's fire-loop; never mark started until play() succeeds
+    if (fireStarted || reduce) return;
+    try {
+      attach('fire');
+      const already = !vFire.paused && !vFire.ended && vFire.currentTime > 0;
+      if (already || await tryPlay(vFire)) {
+        fireStarted = true;
+        if (!already) await framePresented(vFire);
+        vFire.classList.add('on');
+        dbg('fire playing' + (already ? ' (was already looping)' : ''));
+        return;
+      }
+      showFireFirstFrame();
+      vFire.addEventListener('loadeddata', showFireFirstFrame, { once: true });
+      dbg('fire play() refused: first frame, will retry');
+    } catch (e) { console.info('fire loop unavailable'); }
+  }
+
   function finishIntro() {
     if (introDone) return;
     startFire();
@@ -642,73 +625,79 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     centreScroll(); if (sliderOn()) syncKnob();
     dbg('intro finished'); queueNudge(); catPeekLoop();
   }
-  async function fadeOut(ms) {                               // intro dissolves to the room; also the fallback path
+  async function fadeOut(ms) {
     startFire();
     centreScroll(); room.classList.remove('hold');
     await intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'cubic-bezier(0.22, 0.08, 0.25, 1)', fill: 'forwards' }).finished;
     finishIntro();
   }
-  async function bail() {                                    // video unavailable / refused: still-image open + gentle zoom + dissolve, not a hard cut
+  async function bail() {                                    // original still-image fade (no invented zoom)
     dbg('bail: still-image fallback');
     for (const [v] of Object.values(CLIPS)) { try { v.pause(); } catch (e) {} v.classList.remove('on'); }
-    posterOpen.style.opacity = 1;
-    house.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.2)' }], { duration: 1100, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
-    await sleep(550); await fadeOut(600);
+    posterOpen.style.opacity = 1; await sleep(650); await fadeOut(500);
   }
 
-  async function runVideo(budget = 4500) {
+  async function runVideo() {
     attach('door'); attach('push');
-    // 1) closed loop -> door-open. Seamless at the loop boundary; otherwise a <150ms dissolve (only the smoke differs). The closed clip stays visible until the door is playing.
-    if (doorStart) { if (!(await doorStart)) throw new Error('door refused'); await framePresented(vDoor); vDoor.classList.add('on'); }
-    else {
-      if (closedPlaying && vClosed.duration - vClosed.currentTime <= .3)
-        await new Promise(res => (function t() { (vClosed.duration - vClosed.currentTime <= .045 || vClosed.currentTime < .1) ? res() : requestAnimationFrame(t); })());
-      if (closedPlaying) vDoor.classList.add('fade');
-      vDoor.playbackRate = RATE;
-      if (!(await playClip(vDoor, budget))) throw new Error('door did not start');
+    // 1) closed loop -> door-open. On a tap, doorStart already called play() inside the gesture.
+    if (closedPlaying) vDoor.classList.add('fade');
+    vDoor.playbackRate = RATE;
+    if (doorStart) {
+      if (!(await doorStart)) throw new Error('door refused');
+      await framePresented(vDoor);
       vDoor.classList.add('on');
-      if (closedPlaying) { await sleep(170); vClosed.pause(); vClosed.classList.remove('on'); }
+    } else {
+      if (closedPlaying && vClosed.duration && vClosed.duration - vClosed.currentTime <= .3)
+        await new Promise(res => (function t() { (vClosed.duration - vClosed.currentTime <= .045 || vClosed.currentTime < .1) ? res() : requestAnimationFrame(t); })());
+      if (!(await playClip(vDoor))) throw new Error('door refused');
+      vDoor.classList.add('on');
     }
-    dbg('door playing');
-    const warm = sleep(300).then(() => prewarm(vPush));      // keep the next clip decoded and rendered-ready while the door plays
+    if (closedPlaying) { await sleep(170); vClosed.pause(); vClosed.classList.remove('on'); }
+    loadClip('push'); if (mobile) loadClip('fire');
     // 2) push-in through the doorway, scaled so its house matches the door-open house and its last frame matches the room scene
     centreScroll();
     const S = house.getBoundingClientRect().width;
     const pW = vPush.offsetWidth || 1280, pH = vPush.offsetHeight || 720;
     const k0 = S / pH, k1 = sceneEl.getBoundingClientRect().width / pW;
     const setScale = p => {
-      const e = p * p * (3 - 2 * p);
+      const e = p * p * (3 - 2 * p);                         // smoothstep
       vPush.style.transform = `scale(${k0 + (k1 - k0) * e})`;
       const w = Math.min(1, Math.max(0, (p - .70) / .23)); const f = w * w * (3 - 2 * w); wbg.style.opacity = 1 - f;
       if (!mobile) vPush.style.setProperty('--ea', 1 - f);
     };
     setScale(0);
     await nearEnd(vDoor, .04 * RATE);
-    await Promise.race([warm, sleep(400)]);
-    vPush.__go = true; vPush.playbackRate = PUSH;
-    if (!(await playClip(vPush))) throw new Error('push did not start');
-    vPush.classList.add('on'); vDoor.classList.remove('on'); vDoor.classList.remove('fade');   // door's last frame stays up until the push is really playing
+    vPush.playbackRate = PUSH;
+    if (!(await playClip(vPush))) throw new Error('push refused');
+    vPush.classList.add('on'); vDoor.classList.remove('on'); vDoor.classList.remove('fade');
     dbg('push playing');
-    let fading = null, over = false, lastCt = -1, lastT = performance.now();
+    let fading = null;
     await new Promise(res => (function t() {
-      if (over) return;
-      const now = performance.now();
-      if (vPush.currentTime !== lastCt) { lastCt = vPush.currentTime; lastT = now; }
-      const stalled = !vPush.ended && now - lastT > 2000 && !document.hidden;
       const p = Math.min(1, vPush.currentTime / (vPush.duration || 3));
       setScale(p);
       if (p > .72) startFire();
-      // dissolve starts before the clip ends, so the camera never hard-stops and then sits (also if the clip stalls)
-      if (!fading && (vPush.ended || p >= .85 || stalled)) {
-        if (stalled) dbg('push stalled: dissolving');
+      // dissolve starts before the clip ends, so the camera never hard-stops and then sits
+      if (!fading && (vPush.ended || p >= .85)) {
         fading = (async () => {
           try { await roomImg.decode(); } catch (e) {}
           await fadeOut(800);
-        })().then(() => { over = true; res(); });
+        })().then(res);
       }
       if (!vPush.ended && p < .998) requestAnimationFrame(t);
       else setScale(1);
     })());
+  }
+
+  function unlockInGesture() {                               // play() must run in the same turn as the tap so iOS allows it
+    attach('closed'); attach('door'); attach('push'); attach('fire');
+    vDoor.playbackRate = RATE; vPush.playbackRate = PUSH;
+    if (!closedPlaying) {
+      tryPlay(vClosed).then(ok => { if (ok) { closedPlaying = true; vClosed.classList.add('on'); dbg('closed loop playing (gesture)'); } });
+    }
+    if (!doorStart) doorStart = tryPlay(vDoor);
+    else tryPlay(vDoor);
+    tryPlay(vPush).then(ok => { if (ok) vPush.pause(); });   // unlock only; do not seek (seeking drops WebKit to readyState 2)
+    attach('fire');                                          // preload only — playing fire alongside door+push freezes it on WebKit
   }
 
   async function openDoor(kind) {
@@ -716,36 +705,36 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     intro.classList.add('busy'); dbg('openDoor ' + kind);
     if (kind === 'skip') { await fadeOut(250); return; }
     if (reduce) { await fadeOut(450); return; }
-    if (kind === 'tap' && !closedPlaying) {                  // autoplay was refused (e.g. Low Power Mode): unlock the clips inside this tap
-      attach('door'); attach('push');
-      vDoor.muted = vPush.muted = true; vDoor.playbackRate = RATE; vDoor.__want = vPush.__want = true;
-      doorStart = vDoor.play().then(() => true, () => false);
-      vPush.play().then(() => { if (!vPush.__go) vPush.pause(); }, () => {});
-    }
-    try {
-      const budget = kind === 'auto' ? Math.max(400, 2500 - performance.now()) : 4500;
-      await runVideo(budget);
-    } catch (e) { dbg('intro fallback: ' + e.message); console.info('intro fallback:', e.message); if (!introDone) await bail(); }
+    try { await runVideo(); } catch (e) { dbg('intro fallback: ' + e.message); console.info('intro fallback:', e.message); if (!introDone) await bail(); }
   }
 
-  house.addEventListener('click', () => openDoor('tap'));
+  house.addEventListener('pointerdown', unlockInGesture);
+  house.addEventListener('click', () => { unlockInGesture(); openDoor('tap'); });
   $('#skip').addEventListener('click', () => openDoor('skip'));
 
-  // idle: CSS chimney smoke is already drifting; try the closed-loop video, but NEVER wait on it to open the door.
-  // The door opens ~2s after navigation. If the clip is not playing by ~2.5s, openDoor falls back to a still/CSS path.
-  // A refused autoplay must not leave the visitor on a "Tap the door" prompt as the only way in.
+  function retryMedia() {
+    if (!introDone && !closedPlaying) {
+      attach('closed');
+      tryPlay(vClosed).then(ok => { if (ok) { closedPlaying = true; vClosed.classList.add('on'); dbg('closed loop playing (retry)'); } });
+    }
+    if (introDone && !fireStarted) startFire();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) retryMedia(); });
+  addEventListener('pageshow', retryMedia);
+  addEventListener('touchstart', retryMedia, { passive: true });
+  addEventListener('scroll', retryMedia, { passive: true });
+  addEventListener('pointerdown', retryMedia, { passive: true });
+
+  // idle: start the original closed-loop (chimney smoke) immediately; show the tap prompt. No auto-open.
   (async () => {
     if (!reduce && !introDone) {
-      (async () => {
-        closedPlaying = await playClip(vClosed, 2000);
-        if (closedPlaying) { vClosed.classList.add('on'); dbg('closed loop playing'); }
-        attach('door'); attach('push');
-      })();
+      attach('closed'); attach('door'); attach('push');
+      closedPlaying = await playClip(vClosed);
+      if (closedPlaying) { vClosed.classList.add('on'); dbg('closed loop playing'); }
+      loadClip('door'); loadClip('push');
     }
     intro.classList.add('ready');
-    const inMs = Math.max(0, 2000 - performance.now());
-    dbg('auto-open in ' + Math.round(inMs) + 'ms');
-    timer = setTimeout(() => { if (!introDone && !opened) openDoor('auto'); }, inMs);
+    dbg('waiting for a tap');
   })();
 
   route();   // a deep link such as #/photo skips the intro
