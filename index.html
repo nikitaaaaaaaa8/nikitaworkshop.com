@@ -52,6 +52,50 @@ a,button{touch-action:manipulation}
 @media (hover:hover) and (pointer:fine){.hint .t{display:inline}.hint .m{display:none}}
 #room.interacted .hint{opacity:0}
 
+/* ---------- PHONE SLIDER: wooden plank + brass knob under the floor (portrait touch only) ---------- */
+.slider{display:none}
+@media (pointer:coarse) and (orientation:portrait){
+  .slider{display:block;position:absolute;z-index:3;left:50%;width:min(calc(100% - 36px),360px);height:52px;margin-left:calc(min(calc(100% - 36px),360px)/-2);
+    bottom:calc(max(14px,env(safe-area-inset-bottom)) + 28px);touch-action:none;-webkit-user-select:none;user-select:none;outline:none;cursor:grab;
+    --end:40px}
+  .slider.drag{cursor:grabbing}
+  .slider .plank{position:absolute;inset:6px 0;border-radius:12px;
+    background:
+      repeating-linear-gradient(90deg,transparent 0 9px,rgba(88,48,16,.13) 9px 10px,rgba(255,226,170,.07) 10px 17px,transparent 17px 31px),
+      repeating-linear-gradient(0deg,rgba(60,30,8,.10) 0 1px,transparent 1px 6px),
+      linear-gradient(#dba56a,#bb7d45 55%,#a46834);
+    box-shadow:inset 0 1px 0 rgba(255,238,205,.6),inset 0 -2px 0 rgba(70,35,8,.38),0 3px 9px rgba(60,30,6,.4)}
+  .slider .groove{position:absolute;left:var(--end);right:var(--end);top:50%;height:10px;margin-top:-5px;border-radius:6px;
+    background:linear-gradient(#45260d,#6b3f1a);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,226,172,.45)}
+  .slider .chev{position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;border-left:3px solid rgba(62,32,10,.74);border-bottom:3px solid rgba(62,32,10,.74);
+    filter:drop-shadow(0 1px 0 rgba(255,230,180,.6));opacity:.9;transition:opacity .3s}
+  .slider .chev.l{left:15px;transform:rotate(45deg)}
+  .slider .chev.r{right:15px;transform:rotate(-135deg)}
+  .slider.at-l .chev.l,.slider.at-r .chev.r{opacity:.28}
+  .slider .knob{position:absolute;left:var(--end);top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;will-change:transform;
+    background:radial-gradient(circle at 34% 28%,#fff1bd 0,#e3b552 34%,#b98a2c 66%,#7b5516 100%);
+    border:2px solid #6a4812;box-shadow:0 4px 7px rgba(40,20,4,.5),inset 0 1px 2px rgba(255,255,255,.7),inset 0 -3px 5px rgba(90,56,10,.45)}
+  .slider .knob::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#f4d98a,#a97a22);box-shadow:inset 0 0 0 1px rgba(80,50,8,.55)}
+  .slider.drag .knob{filter:brightness(1.08)}
+  .slider:focus-visible .knob{outline:3px solid var(--glow);outline-offset:2px}
+  .slider.nudge .chev{animation:cue 1.5s ease-in-out 1}
+  @keyframes cue{0%,100%{filter:drop-shadow(0 1px 0 rgba(255,230,180,.6))}45%{filter:drop-shadow(0 1px 0 rgba(255,230,180,.6)) drop-shadow(0 0 4px rgba(255,190,80,.85))}}
+}
+
+/* ---------- ROOM DECOR: sleeping cat + mouse hole (inline SVG in the 1024x576 grid; not hotspots) ---------- */
+.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cat-breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 4.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.05)}}
+#cat .eye-open{opacity:0;transition:opacity .2s}
+#cat .eye-c{transition:opacity .2s}
+#cat.peek .eye-open{opacity:1}
+#cat.peek .eye-r{opacity:0}
+#cat .z{opacity:0;animation:zdrift 5.4s ease-in-out infinite}
+#cat .z2{animation-delay:1.8s}
+#cat .z3{animation-delay:3.6s}
+@keyframes zdrift{0%{opacity:0;transform:translate(0,3px)}22%{opacity:.9}100%{opacity:0;transform:translate(8px,-17px)}}
+
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
   left:calc(var(--cx)*100%/1024);top:calc(var(--cy)*100%/576);
@@ -159,6 +203,9 @@ a,button{touch-action:manipulation}
   .hs .dot{animation:none!important}
   .hs .tag,.hs .ring{transition:none}
   .fire{transition:none}
+  .cat-breathe{animation:none}
+  #cat .z{animation:none;opacity:.8}
+  .slider.nudge .chev{animation:none}
 }
 noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--font)}
 </style>
@@ -180,6 +227,71 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       </picture>
       <!-- cx, cy, w, h are in image units on a 1024x576 grid -->
       <video class="fire" id="vFire" muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <svg class="deco" viewBox="0 0 1024 576" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="decoBlur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
+          <radialGradient id="mhDark" cx="50%" cy="75%" r="75%"><stop offset="0" stop-color="#040201"/><stop offset=".65" stop-color="#150b05"/><stop offset="1" stop-color="#2d170a"/></radialGradient>
+          <linearGradient id="mhTrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6b072"/><stop offset="1" stop-color="#8a5629"/></linearGradient>
+          <!-- clip for a mouse that pops out later: the arch opening plus the floor in front of it -->
+          <clipPath id="mhClip"><path d="M62 504V490Q62 471 78 471Q94 471 94 490V504Z"/><rect x="44" y="503" width="70" height="44"/></clipPath>
+        </defs>
+        <!-- MOUSE HOLE: left wall base, left of the tripod. Layers: trim (back) > dark opening > #mouseSlot (animate a mouse here) > crumbs -->
+        <g id="mouseHole">
+          <ellipse class="mh-shadow" cx="76" cy="506" rx="26" ry="4" fill="rgba(50,24,6,.4)" filter="url(#decoBlur)"/>
+          <path class="mh-trim" d="M56 505V489Q56 465 78 465Q100 465 100 489V505Z" fill="url(#mhTrim)"/>
+          <path class="mh-trim-edge" d="M56.8 505V489Q56.8 466 78 466Q99.2 466 99.2 489V505" fill="none" stroke="rgba(255,236,200,.55)" stroke-width="1"/>
+          <path class="mh-hole" d="M62 505V490Q62 471 78 471Q94 471 94 490V505Z" fill="url(#mhDark)"/>
+          <path class="mh-inner-shadow" d="M62 505V490Q62 471 78 471Q94 471 94 490V505" fill="none" stroke="rgba(0,0,0,.65)" stroke-width="2"/>
+          <g id="mouseSlot" clip-path="url(#mhClip)"></g>
+          <path class="mh-sill" d="M54 505.5H102" stroke="rgba(70,34,8,.55)" stroke-width="1.4" stroke-linecap="round"/>
+          <g id="cheeseCrumbs">
+            <ellipse cx="112" cy="520.5" rx="4" ry="1.2" fill="rgba(60,30,6,.28)"/>
+            <path d="M109.5 519.4 113.4 517.8 115.2 520.2 111.6 521.6Z" fill="#f1c24c" stroke="#bf8a24" stroke-width=".6" stroke-linejoin="round"/>
+            <ellipse cx="127" cy="511.5" rx="3" ry="1" fill="rgba(60,30,6,.25)"/>
+            <path d="M125.2 510.8 128 509.6 129.2 511.3 126.4 512.4Z" fill="#f4c94f" stroke="#bf8a24" stroke-width=".5" stroke-linejoin="round"/>
+            <ellipse cx="97" cy="525.5" rx="2.6" ry="0.9" fill="rgba(60,30,6,.25)"/>
+            <path d="M95.6 524.9 98.2 523.9 99 525.3 96.5 526.2Z" fill="#efbb42" stroke="#bf8a24" stroke-width=".5" stroke-linejoin="round"/>
+            <ellipse cx="121" cy="532.5" rx="2.2" ry=".8" fill="rgba(60,30,6,.22)"/>
+            <path d="M119.9 532 122 531.2 122.6 532.3 120.5 533Z" fill="#f4c94f" stroke="#bf8a24" stroke-width=".45" stroke-linejoin="round"/>
+            <path d="M85.2 517.6 86.7 517 87.2 517.9 85.7 518.4Z" fill="#f1c24c" stroke="#bf8a24" stroke-width=".4"/>
+          </g>
+        </g>
+        <!-- SLEEPING CAT on a round rug under the drone shelf, between the desk and the stove (warm firelight from the right) -->
+        <g id="cat">
+          <ellipse cx="682" cy="540" rx="62" ry="12" fill="rgba(40,20,6,.42)" filter="url(#decoBlur)"/>
+          <g id="rug">
+            <ellipse cx="684" cy="531.5" rx="56" ry="17" fill="#5f2419"/>
+            <ellipse cx="684" cy="529.5" rx="56" ry="16.5" fill="#9b4431"/>
+            <ellipse cx="684" cy="529.5" rx="47" ry="13.2" fill="none" stroke="#dba25a" stroke-width="2.2"/>
+            <ellipse cx="684" cy="529.5" rx="35" ry="9.6" fill="#85382a" stroke="#c4733f" stroke-width="1.4"/>
+            <ellipse cx="684" cy="529.5" rx="22" ry="5.8" fill="none" stroke="#dba25a" stroke-width="1.4"/>
+            <path d="M704 519Q735 521 738 530" fill="none" stroke="rgba(255,176,90,.35)" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g class="cat-breathe">
+            <path d="M716 525Q730 532 713 538Q690 543 667 536" fill="none" stroke="#14100e" stroke-width="7.5" stroke-linecap="round"/>
+            <ellipse cx="686" cy="522" rx="34" ry="14" fill="#15110f"/>
+            <path d="M667 511Q690 505 713 514" fill="none" stroke="#b86a3a" stroke-opacity=".38" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M708 512Q722 517 719.5 527" fill="none" stroke="#d27a32" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M716 526Q729 532.500 714 538" fill="none" stroke="#c4682c" stroke-opacity=".4" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M645.500 520.500 647.500 508.500 657 516.500Z" fill="#14100e"/>
+            <path d="M657 516.500 666 508.500 668 520.500Z" fill="#14100e"/>
+            <path d="M648.300 516.500 649 512.500 653 516Z" fill="#3b211a"/>
+            <path d="M660 516 663.500 512.500 664.500 516.500Z" fill="#3b211a"/>
+            <ellipse cx="656.500" cy="526.500" rx="12" ry="10.500" fill="#1a1512"/>
+            <path d="M646 521Q656 516.500 667 521" fill="none" stroke="#b86a3a" stroke-opacity=".3" stroke-width="1.2"/>
+            <path d="M664.500 523Q668.500 528 664 533" fill="none" stroke="#d27a32" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>
+            <path class="eye-c" d="M648.600 526.200q2.200 2.200 4.400 0" fill="none" stroke="#e9c52f" stroke-width="1.300" stroke-linecap="round"/>
+            <path class="eye-c eye-r" d="M659.300 526.200q2.200 2.200 4.400 0" fill="none" stroke="#e9c52f" stroke-width="1.300" stroke-linecap="round"/>
+            <g class="eye-open"><ellipse cx="661.500" cy="526" rx="2.900" ry="2.400" fill="#ffd21f"/><ellipse cx="661.500" cy="526" rx=".8" ry="2" fill="#100a07"/></g>
+            <ellipse cx="656.500" cy="530.200" rx="1.200" ry=".8" fill="#4a2a28"/>
+          </g>
+          <g class="zzz" fill="#fff0cf" stroke="rgba(70,35,8,.6)" stroke-width=".6" font-weight="800" font-family="ui-rounded,'SF Pro Rounded',system-ui,sans-serif" paint-order="stroke">
+            <text class="z z1" x="662" y="503" font-size="8">z</text>
+            <text class="z z2" x="668" y="497" font-size="10">z</text>
+            <text class="z z3" x="676" y="489" font-size="12">z</text>
+          </g>
+        </g>
+      </svg>
       <a class="hs" href="#/social" data-sec="social" style="--cx:207;--cy:228;--w:44;--h:140"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
       <a class="hs" href="#/photo"  data-sec="photo"  style="--cx:215;--cy:416;--w:140;--h:250"><span class="ring"></span><span class="dot"></span><span class="tag">Photo and Video</span></a>
       <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:298;--cy:227;--w:90;--h:90"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
@@ -189,7 +301,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       <a class="hs tag-below" href="#/contact" data-sec="contact" style="--cx:852;--cy:462;--w:174;--h:158"><span class="ring"></span><span class="dot"></span><span class="tag">Contact</span></a>
     </div>
   </div>
-  <p class="hint"><span class="t">Hover over anything in the room — it’s all clickable</span><span class="m">Swipe to look around · tap anything</span></p>
+  <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Look left and right around the workshop" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <div class="plank"><span class="chev l" aria-hidden="true"></span><span class="chev r" aria-hidden="true"></span><div class="groove"></div></div>
+    <div class="knob" id="knob"></div>
+  </div>
+  <p class="hint"><span class="t">Hover over anything in the room — it’s all clickable</span><span class="m">Slide or swipe to look around · tap anything</span></p>
 </main>
 
 <!-- INTRO -->
@@ -200,7 +316,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     <img id="posterClosed" src="assets/video/poster-closed.webp" width="1024" height="1024" fetchpriority="high" decoding="async"
          alt="Nikita Workshop logo: a small wooden workshop with a closed barn door, a lit window and smoke drifting from the chimney">
     <img id="posterOpen" src="assets/video/poster-open.webp" width="1024" height="1024" alt="" decoding="async">
-    <video id="vClosed" muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <video id="vClosed" muted autoplay playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
     <video id="vDoor" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   </button>
   <video id="vPush" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
@@ -300,10 +416,94 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   function centreScroll() { scroller.scrollLeft = matchMedia('(orientation:portrait)').matches ? (scroller.scrollWidth - scroller.clientWidth) / 2 : 0; }
   addEventListener('resize', () => { if (introDone && matchMedia('(orientation:portrait)').matches && !room.classList.contains('interacted')) centreScroll(); });
 
+  /* ---- ?debug=1: on-screen event log, for checking real iPhones ---- */
+  const DEBUG = /[?&]debug=1(&|$)/.test(location.search), T0 = performance.now(), dbgLines = [];
+  let dbgEl = null;
+  function dbg(msg) {
+    if (!DEBUG) return;
+    if (!dbgEl) {
+      dbgEl = document.createElement('pre');
+      dbgEl.style.cssText = 'position:fixed;left:0;top:0;right:0;max-height:48vh;overflow:hidden;margin:0;padding:4px 6px;z-index:99;background:rgba(0,0,0,.74);color:#9f9;font:10px/1.25 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre-wrap;word-break:break-all';
+      document.body.appendChild(dbgEl);
+    }
+    dbgLines.push(((performance.now() - T0) / 1000).toFixed(2) + ' ' + msg);
+    if (dbgLines.length > 36) dbgLines.shift();
+    dbgEl.textContent = dbgLines.join('\n');
+  }
+  function watch(v) {
+    if (!DEBUG) return;
+    for (const ev of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'playing', 'waiting', 'stalled', 'suspend', 'pause', 'ended', 'error'])
+      v.addEventListener(ev, () => dbg(`${v.id}:${ev} t=${v.currentTime.toFixed(2)} rs=${v.readyState} ns=${v.networkState}${ev === 'error' && v.error ? ' code=' + v.error.code : ''} ${(v.currentSrc || '').split('/').pop()}`));
+  }
+
+  /* ---- phone slider (portrait touch): knob <-> room scroll, both directions ---- */
+  const slider = $('#slider'), knob = $('#knob'), END = 40, KNOB = 44;
+  const sliderOn = () => matchMedia('(pointer:coarse) and (orientation:portrait)').matches;
+  let dragging = false, grabDx = 0, pendingV = null, dragRaf = 0, syncQueued = false, nudgeRaf = 0, nudged = false;
+  const travel = () => Math.max(1, slider.clientWidth - 2 * END - KNOB);
+  const maxScroll = () => Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+  function paintKnob(v) {
+    knob.style.transform = `translate3d(${(v * travel()).toFixed(1)}px,0,0)`;
+    slider.setAttribute('aria-valuenow', Math.round(v * 100));
+    slider.classList.toggle('at-l', v < .03); slider.classList.toggle('at-r', v > .97);
+  }
+  function setV(v) { v = Math.min(1, Math.max(0, v)); scroller.scrollLeft = v * maxScroll(); paintKnob(v); }
+  const syncKnob = () => paintKnob(Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll())));
+  scroller.addEventListener('scroll', () => {
+    if (dragging || syncQueued || !sliderOn()) return;
+    syncQueued = true; requestAnimationFrame(() => { syncQueued = false; syncKnob(); });
+  }, { passive: true });
+  addEventListener('resize', () => { if (sliderOn()) syncKnob(); });
+  const vFromX = x => (x + grabDx - slider.getBoundingClientRect().left - END - KNOB / 2) / travel();
+  function cancelNudge() { if (nudgeRaf) { cancelAnimationFrame(nudgeRaf); nudgeRaf = 0; } slider.classList.remove('nudge'); }
+  slider.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    cancelNudge(); dragging = true; slider.classList.add('drag'); try { slider.setPointerCapture(e.pointerId); } catch (_) {}
+    const kr = knob.getBoundingClientRect();
+    grabDx = (e.clientX >= kr.left && e.clientX <= kr.right) ? (kr.left + kr.width / 2 - e.clientX) : 0;   // grab the knob where it is; a press on bare plank jumps
+    pendingV = vFromX(e.clientX);
+    dragRaf = dragRaf || requestAnimationFrame(applyDrag);
+  });
+  function applyDrag() { dragRaf = 0; if (pendingV != null) setV(pendingV); }
+  slider.addEventListener('pointermove', e => { if (!dragging) return; pendingV = vFromX(e.clientX); dragRaf = dragRaf || requestAnimationFrame(applyDrag); });
+  const endDrag = () => { if (!dragging) return; dragging = false; slider.classList.remove('drag'); pendingV = null; };
+  slider.addEventListener('pointerup', endDrag); slider.addEventListener('pointercancel', endDrag);
+  slider.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowLeft' ? -.08 : e.key === 'ArrowRight' ? .08 : 0;
+    if (d) { e.preventDefault(); cancelNudge(); setV(scroller.scrollLeft / maxScroll() + d); }
+  });
+  scroller.addEventListener('touchstart', cancelNudge, { passive: true });
+  function queueNudge() {                                   // once per load, after the intro: knob (and the room with it) wiggles right-left
+    if (nudged || reduce || !sliderOn()) return; nudged = true;
+    setTimeout(() => {
+      if (room.classList.contains('interacted') || current || dragging) return;
+      const base = scroller.scrollLeft / maxScroll(), A = .09, D = 1500, t0 = performance.now();
+      slider.classList.add('nudge');
+      const step = now => {
+        const k = Math.min(1, (now - t0) / D), e = k * k * (3 - 2 * k);
+        setV(base + A * Math.sin(2 * Math.PI * e));
+        if (k < 1) nudgeRaf = requestAnimationFrame(step); else { setV(base); nudgeRaf = 0; slider.classList.remove('nudge'); }
+      };
+      nudgeRaf = requestAnimationFrame(step);
+    }, 700);
+  }
+
+  /* ---- sleeping cat: rarely peeks one eye open ---- */
+  const catEl = $('#cat');
+  function catPeekLoop() {
+    if (reduce || !catEl) return;
+    setTimeout(() => {
+      if (!document.hidden && !current) { catEl.classList.add('peek'); setTimeout(() => catEl.classList.remove('peek'), 900 + Math.random() * 400); }
+      catPeekLoop();
+    }, 15000 + Math.random() * 25000);
+  }
+
   /* ---- intro: real animation clips ----
      closed-loop (smoke drifting) -> door-open -> push-in -> sharp interactive room.
-     Geometry: the 1024px house videos are drawn S px wide; the 1280x720 push-in is drawn with its house (720px tall in the frame)
-     the same S px, then eased up to exactly the room scene's size, so every handoff lines up pixel-for-pixel. */
+     iOS Safari ignores preload and never fires loadeddata until play() is called, so NOTHING here waits for loadeddata/canplay:
+     every clip is started with play() and counted as ready on its 'playing' event + a presented frame.
+     Geometry: the house videos are drawn S px wide; the push-in is drawn with its house (its frame height) the same S px,
+     then eased up to exactly the room scene's size, so every handoff lines up pixel-for-pixel. */
   const house = $('#house'), wbg = $('#wbg'), roomImg = $('#roomImg'), sceneEl = $('#scene');
   const vClosed = $('#vClosed'), vDoor = $('#vDoor'), vPush = $('#vPush'), posterOpen = $('#posterOpen');
   const ua = navigator.userAgent;
@@ -317,29 +517,28 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   const FIRE = [vFire, 'fire-loop'];
   let fireStarted = false;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const raf = () => new Promise(r => requestAnimationFrame(r));
   const windowLoaded = new Promise(res => document.readyState === 'complete' ? res() : addEventListener('load', res, { once: true }));
   let closedPlaying = false, doorStart = null;
   const RATE = 1.1;                                          // door-open plays 10% faster
   const PUSH = 1.0;                                          // constant rate — changing it mid-clip hitches the camera
+  for (const v of [vClosed, vDoor, vPush, vFire]) watch(v);
+  dbg(`ua=${ua.replace(/\(.*?\)/, '(…)').slice(0, 90)} mobile=${mobile} apple=${apple} ext=${EXT}${SUF} reduce=${reduce} vw=${innerWidth}x${innerHeight}`);
 
-  function loadClip(key) {                                  // resolves true when the first frame is decodable, false on error/timeout
+  function attach(key) {                                     // sets src only; never waits for it to load
     const [v, name] = key === 'fire' ? FIRE : CLIPS[key];
-    if (v.__ready) return v.__ready;
-    return v.__ready = new Promise(res => {
-      let ext = EXT, suf = SUF, done = false;
-      const fin = ok => { if (!done) { done = true; res(ok); } };
-      const srcOf = () => `assets/video/${name}${suf}.${ext}`;
-      v.addEventListener('loadeddata', () => fin(true), { once: true });
-      v.addEventListener('error', () => {
-        if (suf) { suf = ''; v.src = srcOf(); v.load(); }                  // mobile file missing: fall back to the full encode
-        else if (ext === 'webm') { ext = 'mp4'; v.src = srcOf(); v.load(); }
-        else fin(false);
-      });
-      v.muted = true; v.playsInline = true; v.setAttribute('webkit-playsinline', '');
-      v.src = srcOf(); v.load();
-      setTimeout(() => fin(false), 9000);
+    if (v.__att) return v; v.__att = true;
+    let ext = EXT, suf = SUF;
+    const srcOf = () => `assets/video/${name}${suf}.${ext}`;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
+    v.addEventListener('error', () => {
+      if (!v.getAttribute('src') || introDone && v !== vFire) return;      // src was cleared on purpose
+      if (suf) suf = ''; else if (ext === 'webm') ext = 'mp4'; else return;
+      dbg(`${v.id}: error -> falling back to ${srcOf()}`);
+      v.src = srcOf(); v.load(); if (v.__want) v.play().catch(() => {});
     });
+    v.src = srcOf(); v.load();
+    return v;
   }
   function framePresented(v) {
     return new Promise(res => {
@@ -347,17 +546,42 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       else { let n = 0; (function t() { (v.currentTime > .03 || ++n > 15) ? res() : requestAnimationFrame(t); })(); }
     });
   }
-  async function playClip(v) {                              // false when play() is refused (autoplay policy)
-    try { await v.play(); } catch (e) { return false; }
-    await framePresented(v); return true;
+  function playClip(v, ms = 4500) {                          // true once playing with a frame on screen; false on refusal/timeout
+    attach(Object.keys(CLIPS).find(k => CLIPS[k][0] === v) || 'fire');
+    v.__want = true;
+    return new Promise(res => {
+      let done = false;
+      const fin = ok => { if (!done) { done = true; clearTimeout(tm); v.removeEventListener('playing', onPlaying); res(ok); } };
+      const onPlaying = () => framePresented(v).then(() => fin(true));
+      const tm = setTimeout(() => { dbg(`${v.id}: no 'playing' within ${ms}ms`); fin(false); }, ms);
+      v.addEventListener('playing', onPlaying);
+      const pr = v.play();
+      if (pr && pr.catch) pr.catch(e => { dbg(`${v.id}: play() rejected ${e.name}`); if (e.name === 'NotAllowedError') { v.__refused = true; fin(false); } });
+      if (!v.paused && v.readyState >= 3) onPlaying();
+    });
   }
-  function nearEnd(v, margin) {
-    return new Promise(res => (function t() { (v.ended || v.duration - v.currentTime <= margin) ? res() : requestAnimationFrame(t); })());
+  async function prewarm(v) {                                // decode the first frame while hidden and pause where it stands; no seek (seeking drops WebKit back to readyState 2)
+    attach('push'); v.__want = true;
+    try { await Promise.race([v.play(), sleep(2500).then(() => { throw new Error('slow'); })]); await framePresented(v); } catch (e) { dbg(`${v.id}: prewarm failed ${e.message}`); return false; }
+    if (!v.__go) v.pause();
+    dbg(`${v.id}: prewarmed at ${v.currentTime.toFixed(2)}`); return true;
+  }
+  function nearEnd(v, margin) {                              // resolves near the end; rejects if the clip stops advancing (never jumps ahead)
+    return new Promise((res, rej) => {
+      let lastCt = -1, lastT = performance.now();
+      (function t() {
+        if (v.ended || v.duration - v.currentTime <= margin) return res();
+        const now = performance.now();
+        if (v.currentTime !== lastCt) { lastCt = v.currentTime; lastT = now; }
+        else if (now - lastT > 2000 && !document.hidden) return rej(new Error(v.id + ' stalled'));
+        requestAnimationFrame(t);
+      })();
+    });
   }
 
-  async function startFire() {                              // stove flames: starts at the hand-off so they are already moving
+  async function startFire() {                               // stove flames: starts at the hand-off so they are already moving
     if (fireStarted || reduce) return; fireStarted = true;
-    try { if (!(await loadClip('fire'))) return; await vFire.play(); await framePresented(vFire); vFire.classList.add('on'); } catch (e) { console.info('fire loop unavailable'); }
+    try { attach('fire'); if (await playClip(vFire, 4000)) vFire.classList.add('on'); } catch (e) { console.info('fire loop unavailable'); }
   }
   function finishIntro() {
     if (introDone) return;
@@ -367,34 +591,38 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     intro.hidden = true; intro.setAttribute('aria-hidden', 'true');
     room.classList.remove('hold'); room.classList.add('ready');
     if (!current) room.inert = false;
-    centreScroll();
+    centreScroll(); if (sliderOn()) syncKnob();
+    dbg('intro finished'); queueNudge(); catPeekLoop();
   }
-  async function fadeOut(ms) {                              // intro dissolves to the room; also the fallback path
+  async function fadeOut(ms) {                               // intro dissolves to the room; also the fallback path
     startFire();
     centreScroll(); room.classList.remove('hold');
     await intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'cubic-bezier(0.22, 0.08, 0.25, 1)', fill: 'forwards' }).finished;
     finishIntro();
   }
-  async function bail() {                                   // video unavailable / refused: still-image fade
+  async function bail() {                                    // video unavailable / refused: still-image open + gentle zoom + dissolve, not a hard cut
+    dbg('bail: still-image fallback');
     for (const [v] of Object.values(CLIPS)) { try { v.pause(); } catch (e) {} v.classList.remove('on'); }
-    posterOpen.style.opacity = 1; await sleep(650); await fadeOut(500);
+    posterOpen.style.opacity = 1;
+    house.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.2)' }], { duration: 1100, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+    await sleep(550); await fadeOut(600);
   }
 
   async function runVideo() {
-    const [okD, okP] = await Promise.all([loadClip('door'), loadClip('push')]);
-    if (!okD || !okP) throw new Error('clips unavailable');
-    // 1) closed loop -> door-open. Seamless at the loop boundary; otherwise a <150ms dissolve (only the smoke differs)
+    attach('door'); attach('push');
+    // 1) closed loop -> door-open. Seamless at the loop boundary; otherwise a <150ms dissolve (only the smoke differs). The closed clip stays visible until the door is playing.
     if (doorStart) { if (!(await doorStart)) throw new Error('door refused'); await framePresented(vDoor); vDoor.classList.add('on'); }
     else {
       if (closedPlaying && vClosed.duration - vClosed.currentTime <= .3)
         await new Promise(res => (function t() { (vClosed.duration - vClosed.currentTime <= .045 || vClosed.currentTime < .1) ? res() : requestAnimationFrame(t); })());
       if (closedPlaying) vDoor.classList.add('fade');
       vDoor.playbackRate = RATE;
-      if (!(await playClip(vDoor))) throw new Error('door refused');
+      if (!(await playClip(vDoor))) throw new Error('door did not start');
       vDoor.classList.add('on');
       if (closedPlaying) { await sleep(170); vClosed.pause(); vClosed.classList.remove('on'); }
     }
-    if (mobile) loadClip('fire');                           // start the small fire file now; play it at the hand-off
+    dbg('door playing');
+    const warm = sleep(300).then(() => prewarm(vPush));      // keep the next clip decoded and rendered-ready while the door plays
     // 2) push-in through the doorway, scaled so its house matches the door-open house and its last frame matches the room scene
     centreScroll();
     const S = house.getBoundingClientRect().width;
@@ -408,20 +636,27 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     };
     setScale(0);
     await nearEnd(vDoor, .04 * RATE);
-    vPush.playbackRate = PUSH;
-    if (!(await playClip(vPush))) throw new Error('push refused');
-    vPush.classList.add('on'); vDoor.classList.remove('on'); vDoor.classList.remove('fade');
-    let fading = null;
+    await Promise.race([warm, sleep(400)]);
+    vPush.__go = true; vPush.playbackRate = PUSH;
+    if (!(await playClip(vPush))) throw new Error('push did not start');
+    vPush.classList.add('on'); vDoor.classList.remove('on'); vDoor.classList.remove('fade');   // door's last frame stays up until the push is really playing
+    dbg('push playing');
+    let fading = null, over = false, lastCt = -1, lastT = performance.now();
     await new Promise(res => (function t() {
+      if (over) return;
+      const now = performance.now();
+      if (vPush.currentTime !== lastCt) { lastCt = vPush.currentTime; lastT = now; }
+      const stalled = !vPush.ended && now - lastT > 2000 && !document.hidden;
       const p = Math.min(1, vPush.currentTime / (vPush.duration || 3));
       setScale(p);
       if (p > .72) startFire();
-      // dissolve starts before the clip ends, so the camera never hard-stops and then sits
-      if (!fading && (vPush.ended || p >= .85)) {
+      // dissolve starts before the clip ends, so the camera never hard-stops and then sits (also if the clip stalls)
+      if (!fading && (vPush.ended || p >= .85 || stalled)) {
+        if (stalled) dbg('push stalled: dissolving');
         fading = (async () => {
           try { await roomImg.decode(); } catch (e) {}
           await fadeOut(800);
-        })().then(res);
+        })().then(() => { over = true; res(); });
       }
       if (!vPush.ended && p < .998) requestAnimationFrame(t);
       else setScale(1);
@@ -430,41 +665,36 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 
   async function openDoor(kind) {
     if (opened) return; opened = true; clearTimeout(timer);
-    intro.classList.add('busy');
+    intro.classList.add('busy'); dbg('openDoor ' + kind);
     if (kind === 'skip') { await fadeOut(250); return; }
     if (reduce) { await fadeOut(450); return; }
-    if (kind === 'tap' && !closedPlaying) {                 // autoplay was refused: unlock the clips inside this tap
-      vDoor.muted = vPush.muted = true;
-      vDoor.playbackRate = RATE; vPush.playbackRate = PUSH;
+    if (kind === 'tap' && !closedPlaying) {                  // autoplay was refused (e.g. Low Power Mode): unlock the clips inside this tap
+      attach('door'); attach('push');
+      vDoor.muted = vPush.muted = true; vDoor.playbackRate = RATE; vDoor.__want = vPush.__want = true;
       doorStart = vDoor.play().then(() => true, () => false);
-      vPush.play().then(() => { vPush.pause(); vPush.currentTime = 0; }, () => {});
+      vPush.play().then(() => { if (!vPush.__go) vPush.pause(); }, () => {});
     }
-    try { await runVideo(); } catch (e) { console.info('intro fallback:', e.message); if (!introDone) await bail(); }
+    try { await runVideo(); } catch (e) { dbg('intro fallback: ' + e.message); console.info('intro fallback:', e.message); if (!introDone) await bail(); }
   }
 
   house.addEventListener('click', () => openDoor('tap'));
   $('#skip').addEventListener('click', () => openDoor('skip'));
 
-  // idle: closed-door loop with drifting smoke; auto-open once the next clips are primed (or on tap)
+  // idle: closed-door loop with drifting smoke; the door opens by itself 2s after the page has loaded (or on tap / skip)
   (async () => {
-    let clipsReady = Promise.resolve(false);
     if (!reduce && !introDone) {
-      if (await loadClip('closed')) {
+      (async () => {
         closedPlaying = await playClip(vClosed);
-        if (closedPlaying) vClosed.classList.add('on');
-      }
-      clipsReady = Promise.all([loadClip('door'), loadClip('push')]).then(([okD, okP]) => {
-        if (!mobile) loadClip('fire');                      // desktop can warm the fire loop; phones wait until the door opens
-        return okD && okP;
-      });
+        if (closedPlaying) { vClosed.classList.add('on'); dbg('closed loop playing'); }
+        attach('door'); attach('push');                      // desktop warms these now; iOS only fetches once they are played
+      })();
     }
     await windowLoaded;
     if (introDone || opened) return;
-    intro.classList.add('ready');
-    const t0 = performance.now();
-    await Promise.race([clipsReady, sleep(5000)]);          // don't start the push-in until it's decoded (cap 5s)
+    await sleep(2000);
     if (introDone || opened) return;
-    timer = setTimeout(() => openDoor('auto'), Math.max(0, 1300 - (performance.now() - t0)));
+    if (vClosed.__refused) { intro.classList.add('ready'); dbg('autoplay refused: waiting for a tap'); return; }   // videos can only start from a tap here
+    openDoor('auto');
   })();
 
   route();   // a deep link such as #/photo skips the intro
