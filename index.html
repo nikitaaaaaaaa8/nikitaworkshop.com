@@ -10,6 +10,7 @@
 <meta property="og:description" content="Photo and Video, Drone Stuff, and Social Media.">
 <meta property="og:image" content="https://nikitaaaaaaaa8.github.io/nikitaworkshop.com/assets/og-1200x630.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/video/closed-loop.webp" type="image/webp">
 <link rel="preload" as="image" href="assets/video/poster-closed.webp" type="image/webp">
 <style>
 :root{
@@ -318,10 +319,26 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <div id="wbg"></div>
   <button class="skip" id="skip" type="button">Skip</button>
   <button class="house" id="house" type="button" aria-label="Open the workshop door">
-    <img id="posterClosed" src="assets/video/poster-closed.webp" width="1024" height="1024" fetchpriority="high" decoding="async"
+    <img id="posterClosed" src="assets/video/closed-loop.webp" width="1024" height="1024" fetchpriority="high" decoding="async"
          alt="Nikita Workshop logo: a small wooden workshop with a closed barn door, a lit window and smoke drifting from the chimney">
     <img id="posterOpen" src="assets/video/poster-open.webp" width="1024" height="1024" alt="" decoding="async">
-    <video id="vClosed" muted autoplay playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <video id="vClosed" class="on" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="assets/video/poster-closed.webp" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+    <script>
+    (function(){
+      var v=document.getElementById('vClosed'), poster=document.getElementById('posterClosed');
+      var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(reduce){ if(poster) poster.src='assets/video/poster-closed.webp'; v.classList.add('on'); return; }
+      v.muted=true; v.defaultMuted=true; v.playsInline=true; v.autoplay=true; v.loop=true;
+      v.setAttribute('muted',''); v.setAttribute('autoplay',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+      var mobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+      v.src='assets/video/closed-loop'+(mobile?'-mobile':'')+'.mp4';
+      v.__att=true; v.__want=true;
+      var play=function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); };
+      play();
+      v.addEventListener('loadedmetadata', play);
+      v.addEventListener('canplay', play);
+    })();
+    </script>
     <video id="vDoor" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   </button>
   <video id="vPush" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
@@ -552,6 +569,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       dbg(`${v.id}: error on ${cur} -> falling back to ${next}`);
       v.src = next; v.load(); if (v.__want) v.play().catch(() => {});
     });
+    if (v.getAttribute('src') || v.currentSrc) return v;     // early closed-loop script already set src; do not load() again
     v.src = wanted; v.load();
     return v;
   }
@@ -687,7 +705,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     attach('closed'); attach('door'); attach('push'); attach('fire');
     vDoor.playbackRate = RATE; vPush.playbackRate = PUSH;
     if (!closedPlaying) {
-      tryPlay(vClosed).then(ok => { if (ok) { closedPlaying = true; vClosed.classList.add('on'); dbg('closed loop playing (gesture)'); } });
+      tryPlay(vClosed).then(ok => { if (ok) { closedPlaying = true; vClosed.classList.add('on'); dbg('closed loop playing (gesture)'); } else if (!closedPlaying) vClosed.classList.remove('on'); });
     }
     if (!doorStart) doorStart = tryPlay(vDoor);
     else tryPlay(vDoor);
@@ -710,7 +728,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   function retryMedia() {
     if (!introDone && !closedPlaying) {
       attach('closed');
-      tryPlay(vClosed).then(ok => { if (ok) { closedPlaying = true; vClosed.classList.add('on'); dbg('closed loop playing (retry)'); } });
+      tryPlay(vClosed).then(ok => { if (ok) { closedPlaying = true; vClosed.classList.add('on'); dbg('closed loop playing (retry)'); } else if (!closedPlaying) vClosed.classList.remove('on'); });
     }
     if (introDone && !fireStarted) startFire();
   }
@@ -721,11 +739,17 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   addEventListener('pointerdown', retryMedia, { passive: true });
 
   // idle: start the original closed-loop (chimney smoke) immediately; show the tap prompt. No auto-open.
+  // vClosed is visible (class on) from first paint — iOS will not autoplay a video with opacity 0.
   (async () => {
     if (!reduce && !introDone) {
-      attach('closed'); attach('door'); attach('push');
+      attach('closed');
+      primeEl(vClosed);
+      const tryNow = () => tryPlay(vClosed);
+      vClosed.addEventListener('loadedmetadata', tryNow);
+      vClosed.addEventListener('canplay', tryNow);
       closedPlaying = await playClip(vClosed);
       if (closedPlaying) { vClosed.classList.add('on'); dbg('closed loop playing'); }
+      else { vClosed.classList.remove('on'); dbg('closed loop play() refused; poster animation visible'); }
       loadClip('door'); loadClip('push');
     }
     intro.classList.add('ready');
