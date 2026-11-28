@@ -563,12 +563,37 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }, 15000 + Math.random() * 25000);
   }
 
-  /* ---- cat entrance: slides/scales out from the desk cluster (same direction the nearby
-     items travel as the room stretches) with the push-in's smoothstep, landing at p=1.
-     Start is the open floor to the right of the filing cabinet, visible from ~halfway through
-     the push. Does not change door, push, smoke, fire or slider timing. ---- */
+  /* ---- cat entrance: the cat (rug too) is not in the push-in footage, so a #catFly
+     overlay rides the same box and scale as #vPush. Residual slide/scale follows the
+     drone above him (tracked in the clip): from the left and slightly below, easing
+     to rest, no bounce. He fades in only once the floor under the drone exists
+     (~p=0.66–0.80). A longer mid-push slide would read as a special entrance;
+     this is meant to look like he was always on the floor. zzz and breathe start
+     after he has settled. Door, push, smoke, fire and slider timing are untouched. ---- */
   const catFly = $('#catFly');
-  const CAT_P0 = .50, CAT_OX = 684, CAT_OY = 541, CAT_X0 = -78, CAT_Y0 = -36, CAT_S0 = .62;
+  const CAT_OX = 684, CAT_OY = 531, CAT_FADE0 = .66, CAT_FADE1 = .80;
+  // drone residual in 1024-space (video px × 1024/1280), high-confidence frames only
+  const CAT_KF = [
+    [.652, -7.7, 7.4, .88],
+    [.685, -6.4, 6.1, .88],
+    [.719, -5.1, 4.8, .88],
+    [.753, -4.5, 3.8, .94],
+    [.787, -3.2, 2.6, .94],
+    [.820, -1.9, 1.9, .94],
+    [.865, -1.3, 1.3, 1],
+    [.899, -.6, .6, 1],
+    [.933, 0, 0, 1],
+    [1, 0, 0, 1]
+  ];
+  function catPose(p) {
+    const kf = CAT_KF;
+    if (p <= kf[0][0]) return kf[0];
+    if (p >= kf[kf.length - 1][0]) return kf[kf.length - 1];
+    let i = 1;
+    while (i < kf.length && kf[i][0] < p) i++;
+    const a = kf[i - 1], b = kf[i], t = (p - a[0]) / (b[0] - a[0]);
+    return [p, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
+  }
   function prepareCatFly() {
     if (!catFly || catFly.__ready || !catEl) return;
     const clone = catEl.cloneNode(true);
@@ -580,14 +605,13 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }
   function placeCat(p) {
     if (reduce || !catFly || !catFly.__ready) return;
-    const u = Math.min(1, Math.max(0, (p - CAT_P0) / (1 - CAT_P0)));
-    const e = u * u * (3 - 2 * u);                           // same smoothstep as setScale
-    const x = CAT_X0 * (1 - e), y = CAT_Y0 * (1 - e), s = CAT_S0 + (1 - CAT_S0) * e;
+    const pose = catPose(p);
     const inner = catFly.firstElementChild;
     if (inner) inner.setAttribute('transform',
-      `translate(${x} ${y}) translate(${CAT_OX} ${CAT_OY}) scale(${s}) translate(${-CAT_OX} ${-CAT_OY})`);
+      `translate(${pose[1]} ${pose[2]}) translate(${CAT_OX} ${CAT_OY}) scale(${pose[3]}) translate(${-CAT_OX} ${-CAT_OY})`);
     catFly.style.transform = vPush.style.transform;
-    catFly.style.opacity = String(Math.min(1, u / .16));
+    const u = Math.min(1, Math.max(0, (p - CAT_FADE0) / (CAT_FADE1 - CAT_FADE0)));
+    catFly.style.opacity = String(u * u * (3 - 2 * u));      // smoothstep fade, same curve as setScale
   }
   function settleCat() {
     if (catEl) catEl.classList.add('settled');
