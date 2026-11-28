@@ -74,6 +74,12 @@ a,button{touch-action:manipulation}
   .scene:has(.hs[data-sec="social"]:hover) .hs[data-sec="social"] .ring
     {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
 }
+/* Touch: no hover on phones, so a tap lights the object (and its twins) the same way hover does on desktop; JS holds .tap ~450ms */
+.hs{-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media (hover:none),(pointer:coarse){
+  .hs.tap .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45);transition-duration:.08s}
+  .hs.tap .tag{opacity:1;transform:translate(-50%,0)}
+}
 .hs:focus-visible .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
 .hs:focus-visible .tag{opacity:1;transform:translate(-50%,0)}
 .scene:has(.hs[data-sec="photo"]:focus-visible)  .hs[data-sec="photo"]  .ring,
@@ -271,6 +277,23 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   addEventListener('keydown', e => { if (e.key === 'Escape' && current) location.hash = '#/room'; });
   room.addEventListener('click', e => { const a = e.target.closest('.hs'); if (a) lastHs = a; });
   room.addEventListener('pointerdown', () => room.classList.add('interacted'), { once: true });
+  /* tap glow: light every hotspot of the touched section on pointerdown, hold ~450ms after release */
+  const glowTimers = new Map();
+  const glow = (sec, on, hold = 0) => {
+    for (const h of room.querySelectorAll(`.hs[data-sec="${sec}"]`)) {
+      clearTimeout(glowTimers.get(h));
+      if (on) h.classList.add('tap');
+      else glowTimers.set(h, setTimeout(() => h.classList.remove('tap'), hold));
+    }
+  };
+  room.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const a = e.target.closest('.hs'); if (!a) return;
+    glow(a.dataset.sec, true);
+    const end = ev => { removeEventListener('pointerup', end, true); removeEventListener('pointercancel', end, true);
+      glow(a.dataset.sec, false, ev.type === 'pointercancel' ? 120 : 450); };
+    addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+  }, { passive: true });
   scroller.addEventListener('touchmove', () => room.classList.add('interacted'), { once: true, passive: true });
 
   /* ---- room framing (portrait: start the swipeable strip centred) ---- */
