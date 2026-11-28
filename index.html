@@ -22,6 +22,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:var(--font);
   -webkit-tap-highlight-color:transparent;overflow:hidden;overscroll-behavior:none}
+@supports (height:100dvh){html,body{height:100dvh}}
 img{display:block;max-width:none;-webkit-user-drag:none;user-select:none}
 a,button{touch-action:manipulation}
 [hidden]{display:none!important}
@@ -37,7 +38,7 @@ a,button{touch-action:manipulation}
 .scene-img{width:100%;height:100%;object-fit:fill}
 /* stove-fire loop: a small 3x-upscaled crop (x832-1264, y448-720 of the 1280x720 room) placed by %, feathered into the still */
 .fire{position:absolute;left:65%;top:62.2222%;width:33.75%;height:37.7778%;object-fit:fill;pointer-events:none;opacity:0;
-  transition:opacity .9s ease;
+  transition:opacity .9s ease;will-change:opacity;transform:translateZ(0);
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);mask-composite:intersect}
 .fire.on{opacity:1}
@@ -98,13 +99,15 @@ a,button{touch-action:manipulation}
   padding:0;border:0;background:none;cursor:pointer;display:block;outline:none;border-radius:6%;overflow:hidden}
 .house:focus-visible{outline:3px solid var(--wood);outline-offset:4px}
 .house>img,.house>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
-.house>video{opacity:0}
+.house>video{opacity:0;will-change:opacity}
 .house>video.on{opacity:1}
 #vDoor.fade{transition:opacity .14s linear}
 #posterOpen{opacity:0;transition:opacity .45s ease}
 #vPush{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%;
-  opacity:0;pointer-events:none;will-change:transform;object-fit:fill}
+  opacity:0;pointer-events:none;will-change:transform,opacity;object-fit:fill}
 #vPush.on{opacity:1}
+/* phones decode a 960x540 push-in; keep the element the same aspect so scale math stays exact */
+@media (max-width:900px), (pointer:coarse){#vPush{width:960px;height:540px;margin:-270px 0 0 -480px}}
 .call{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.14em;
   text-transform:uppercase;color:#a47a4e;opacity:0;pointer-events:none}
 #intro.ready .call{animation:callin .9s ease .3s forwards}
@@ -115,7 +118,8 @@ a,button{touch-action:manipulation}
 #intro.busy .call,#intro.busy .skip{animation:none;transition:opacity .25s;opacity:0}
 #intro.busy .skip{pointer-events:none}
 #room.hold .scene{opacity:0}
-@media (orientation:portrait){#vPush{--ea:1;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ea)) 0,#000 5%,#000 95%,rgba(0,0,0,var(--ea)) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ea)) 0,#000 5%,#000 95%,rgba(0,0,0,var(--ea)) 100%)}}
+/* static edge fade on desktop portrait only — driving --ea every frame is paint-heavy on WebKit phones */
+@media (orientation:portrait) and (hover:hover) and (pointer:fine){#vPush{--ea:1;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ea)) 0,#000 5%,#000 95%,rgba(0,0,0,var(--ea)) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ea)) 0,#000 5%,#000 95%,rgba(0,0,0,var(--ea)) 100%)}}
 
 /* ---------- SECTION PANELS ---------- */
 #panels{position:fixed;inset:0;z-index:8;pointer-events:none}
@@ -127,8 +131,9 @@ a,button{touch-action:manipulation}
 .back-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--wood-dark);font-weight:700;text-decoration:none;font-size:15px;
   padding:0 14px 0 6px;margin-left:-6px;border-radius:999px}
 .back-link:hover,.back-link:focus-visible{background:rgba(197,138,78,.16);outline:none}
-.art{width:min(220px,58%);aspect-ratio:var(--ar);margin:18px 0 6px;border-radius:22px;background-image:url(assets/room-2560.webp);background-image:image-set(url(assets/room-2560.avif) type('image/avif'),url(assets/room-2560.webp) type('image/webp'));background-repeat:no-repeat;
+.art{width:min(220px,58%);aspect-ratio:var(--ar);margin:18px 0 6px;border-radius:22px;background-repeat:no-repeat;
   background-size:var(--bs);background-position:var(--bp);box-shadow:0 12px 30px rgba(90,50,12,.25),inset 0 0 0 3px rgba(255,236,200,.55)}
+.panel.show .art{background-image:url(assets/room-1280.webp);background-image:image-set(url(assets/room-1280.avif) type('image/avif'),url(assets/room-1280.webp) type('image/webp'))}
 .panel h1{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:18px 0 10px;letter-spacing:-.01em;outline:none}
 .panel p.lead{font-size:clamp(17px,4.6vw,20px);line-height:1.45;margin:0 0 18px;color:#5b3a1c}
 .note{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood-dark);background:var(--cream-2);
@@ -160,8 +165,10 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <div class="scroll" id="scroller">
     <div class="scene" id="scene">
       <picture>
-        <source type="image/avif" srcset="assets/room-1280.avif 1280w, assets/room-2560.avif 2560w, assets/room-3840.avif 3840w" sizes="(orientation:portrait) calc(72vh*1.7778), max(100vw,177.7778vh)">
-        <source type="image/webp" srcset="assets/room-1280.webp 1280w, assets/room-2560.webp 2560w, assets/room-3840.webp 3840w" sizes="(orientation:portrait) calc(72vh*1.7778), max(100vw,177.7778vh)">
+        <source type="image/avif" media="(max-width:700px)" srcset="assets/room-1280.avif 1280w, assets/room-2560.avif 2560w" sizes="900px">
+        <source type="image/webp" media="(max-width:700px)" srcset="assets/room-1280.webp 1280w, assets/room-2560.webp 2560w" sizes="900px">
+        <source type="image/avif" srcset="assets/room-1280.avif 1280w, assets/room-2560.avif 2560w, assets/room-3840.avif 3840w" sizes="(orientation:portrait) calc(72dvh*1.7778), max(100vw,177.7778dvh)">
+        <source type="image/webp" srcset="assets/room-1280.webp 1280w, assets/room-2560.webp 2560w, assets/room-3840.webp 3840w" sizes="(orientation:portrait) calc(72dvh*1.7778), max(100vw,177.7778dvh)">
         <img class="scene-img" id="roomImg" src="assets/room-1280.webp" width="1280" height="720" decoding="async"
              alt="Inside the Nikita Workshop: a wooden room with a camera on a tripod, a desk with a lamp and a video-editing monitor, a pegboard with a drone controller and headphones, a pencil, a drone on a shelf and a wood stove.">
       </picture>
@@ -278,7 +285,10 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   const vClosed = $('#vClosed'), vDoor = $('#vDoor'), vPush = $('#vPush'), posterOpen = $('#posterOpen');
   const ua = navigator.userAgent;
   const apple = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
-  const EXT = (!apple && document.createElement('video').canPlayType('video/webm; codecs="vp9"')) ? 'webm' : 'mp4';
+  const mobile = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+  // phones get smaller H.264 encodes; Safari/iOS never gets VP9
+  const EXT = (!apple && !mobile && document.createElement('video').canPlayType('video/webm; codecs="vp9"')) ? 'webm' : 'mp4';
+  const SUF = mobile ? '-mobile' : '';
   const vFire = $('#vFire');
   const CLIPS = { closed: [vClosed, 'closed-loop'], door: [vDoor, 'door-open'], push: [vPush, 'push-in'] };
   const FIRE = [vFire, 'fire-loop'];
@@ -294,11 +304,17 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     const [v, name] = key === 'fire' ? FIRE : CLIPS[key];
     if (v.__ready) return v.__ready;
     return v.__ready = new Promise(res => {
-      let ext = EXT, done = false;
+      let ext = EXT, suf = SUF, done = false;
       const fin = ok => { if (!done) { done = true; res(ok); } };
+      const srcOf = () => `assets/video/${name}${suf}.${ext}`;
       v.addEventListener('loadeddata', () => fin(true), { once: true });
-      v.addEventListener('error', () => { if (ext === 'webm') { ext = 'mp4'; v.src = `assets/video/${name}.mp4`; v.load(); } else fin(false); });
-      v.muted = true; v.src = `assets/video/${name}.${ext}`; v.load();
+      v.addEventListener('error', () => {
+        if (suf) { suf = ''; v.src = srcOf(); v.load(); }                  // mobile file missing: fall back to the full encode
+        else if (ext === 'webm') { ext = 'mp4'; v.src = srcOf(); v.load(); }
+        else fin(false);
+      });
+      v.muted = true; v.playsInline = true; v.setAttribute('webkit-playsinline', '');
+      v.src = srcOf(); v.load();
       setTimeout(() => fin(false), 9000);
     });
   }
@@ -355,13 +371,17 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       vDoor.classList.add('on');
       if (closedPlaying) { await sleep(170); vClosed.pause(); vClosed.classList.remove('on'); }
     }
+    if (mobile) loadClip('fire');                           // start the small fire file now; play it at the hand-off
     // 2) push-in through the doorway, scaled so its house matches the door-open house and its last frame matches the room scene
     centreScroll();
-    const S = house.getBoundingClientRect().width, k0 = S / 720, k1 = sceneEl.getBoundingClientRect().width / 1280;
+    const S = house.getBoundingClientRect().width;
+    const pW = vPush.offsetWidth || 1280, pH = vPush.offsetHeight || 720;
+    const k0 = S / pH, k1 = sceneEl.getBoundingClientRect().width / pW;
     const setScale = p => {
       const e = p * p * (3 - 2 * p);
       vPush.style.transform = `scale(${k0 + (k1 - k0) * e})`;
-      const w = Math.min(1, Math.max(0, (p - .70) / .23)); const f = w * w * (3 - 2 * w); wbg.style.opacity = 1 - f; vPush.style.setProperty('--ea', 1 - f);
+      const w = Math.min(1, Math.max(0, (p - .70) / .23)); const f = w * w * (3 - 2 * w); wbg.style.opacity = 1 - f;
+      if (!mobile) vPush.style.setProperty('--ea', 1 - f);
     };
     setScale(0);
     await nearEnd(vDoor, .04 * RATE);
@@ -402,19 +422,26 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   house.addEventListener('click', () => openDoor('tap'));
   $('#skip').addEventListener('click', () => openDoor('skip'));
 
-  // idle: closed-door loop with drifting smoke; auto-open ~1.9s after it starts (or on tap, whichever first)
+  // idle: closed-door loop with drifting smoke; auto-open once the next clips are primed (or on tap)
   (async () => {
+    let clipsReady = Promise.resolve(false);
     if (!reduce && !introDone) {
       if (await loadClip('closed')) {
         closedPlaying = await playClip(vClosed);
         if (closedPlaying) vClosed.classList.add('on');
       }
-      loadClip('door').then(() => loadClip('push')).then(() => loadClip('fire'));        // warm the next clips while the loop idles
+      clipsReady = Promise.all([loadClip('door'), loadClip('push')]).then(([okD, okP]) => {
+        if (!mobile) loadClip('fire');                      // desktop can warm the fire loop; phones wait until the door opens
+        return okD && okP;
+      });
     }
     await windowLoaded;
     if (introDone || opened) return;
     intro.classList.add('ready');
-    timer = setTimeout(() => openDoor('auto'), 1300);
+    const t0 = performance.now();
+    await Promise.race([clipsReady, sleep(5000)]);          // don't start the push-in until it's decoded (cap 5s)
+    if (introDone || opened) return;
+    timer = setTimeout(() => openDoor('auto'), Math.max(0, 1300 - (performance.now() - t0)));
   })();
 
   route();   // a deep link such as #/photo skips the intro
