@@ -90,6 +90,9 @@ a,button{touch-action:manipulation}
 
 /* ---------- ROOM DECOR: sleeping cat + mouse hole (inline SVG in the 1024x576 grid; not hotspots) ---------- */
 .deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#mouseHole,#mouseHole *{pointer-events:auto}
+#mouseHole{cursor:pointer}
+#mouseHole.is-played,#mouseHole.is-played *{cursor:default}
 .cat-breathe{transform-box:fill-box;transform-origin:50% 100%}
 #cat.settled .cat-breathe{animation:breathe 4.4s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.05)}}
@@ -842,38 +845,37 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     if (!current) room.inert = false;
     centreScroll(); if (sliderOn()) syncKnob();
     dbg('intro finished'); settleCat(); queueNudge(); catPeekLoop();
-    requestAnimationFrame(() => { clampTags(); armLabels(); setTimeout(playMousePeek, 600); });
+    requestAnimationFrame(() => { clampTags(); armLabels(); bindMouseHole(); });
   }
 
-  /* v2 clay mouse: play the baked peek once per tab session after the room is ready.
+  /* v2 clay mouse: play the baked peek once per tab session when the mouse hole is tapped or clicked.
      Prefer the VP9 webm when its alpha actually composites; otherwise the animated webp.
      Never leave a black box on screen. Crumbs and the sill stay painted in front of #mouseSlot. */
+  let mousePeekBound = false, mousePeekStarted = false;
+  function mousePeekPlayed() {
+    try { return sessionStorage.getItem('nw-mouse-v2-tap') === '1'; } catch (e) { return false; }
+  }
+  function bindMouseHole() {
+    const hole = $('#mouseHole');
+    if (!hole || mousePeekBound) return;
+    mousePeekBound = true;
+    if (reduce || mousePeekPlayed()) { hole.classList.add('is-played'); return; }
+    hole.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      playMousePeek();
+    });
+  }
   function playMousePeek() {
-    if (reduce) return;
-    try { if (sessionStorage.getItem('nw-mouse-v2')) return; } catch (e) {}
+    if (reduce || mousePeekStarted || mousePeekPlayed()) return;
+    mousePeekStarted = true;
     const slot = $('#mouseSlot'); if (!slot) return;
     const hole = $('#mouseHole') || slot;
-    const startWhenVisible = (fn) => {
-      const visible = () => {
-        const r = hole.getBoundingClientRect();
-        const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
-        const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-        return w > 20 && h > 20;
-      };
-      if (visible()) { fn(); return; }
-      // Portrait strip: wait until the hole is on screen so the one peek isn't wasted off-frame.
-      if (typeof IntersectionObserver !== 'function') { fn(); return; }
-      const obs = new IntersectionObserver((entries) => {
-        if (entries.some(e => e.isIntersecting && e.intersectionRect.width > 20 && e.intersectionRect.height > 20)) {
-          obs.disconnect(); fn();
-        }
-      }, { threshold: [0, 0.15, 0.4, 0.8] });
-      obs.observe(hole);
-    };
+    const startWhenVisible = (fn) => { fn(); };
     const WEBP = 'assets/mouse/mouse-peek-v2.webp?v=peekv2';
     const WEBM = 'assets/mouse/mouse-peek-v2.webm?v=peekv2';
     startWhenVisible(() => {
-    const mark = () => { try { sessionStorage.setItem('nw-mouse-v2', '1'); } catch (e) {} };
+    const mark = () => { try { sessionStorage.setItem('nw-mouse-v2-tap', '1'); } catch (e) {} hole.classList.add('is-played'); };
     let hideTimer = 0;
     const clearSlot = () => { clearTimeout(hideTimer); while (slot.firstChild) slot.removeChild(slot.firstChild); };
     const hideAfter = (ms) => { clearTimeout(hideTimer); hideTimer = setTimeout(clearSlot, ms); };
