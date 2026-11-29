@@ -18,6 +18,8 @@
   --glow:#ffc15a; --glow-soft:rgba(255,193,90,.28);
   --S:min(88vw,76vh,760px);
   --font:ui-rounded,"SF Pro Rounded","Nunito","Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
+  --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
 }
 @font-face{font-family:Nunito;src:url(assets/fonts/nunito-700.woff) format("woff");
   font-weight:700;font-style:normal;font-display:swap}
@@ -456,6 +458,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       p.scrollTop = 0; p.classList.add('show');
       room.inert = true; room.classList.add('interacted');
       clearTimeout(labelTimer);
+      if (labelsShown) { labelsShown = false; room.classList.remove('labels-on'); }
       requestAnimationFrame(() => $('#h-' + next).focus({ preventScroll: true }));
     } else if (introDone) {
       room.inert = false;
@@ -487,18 +490,36 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   scroller.addEventListener('touchmove', () => room.classList.add('interacted'), { once: true, passive: true });
 
   /* ---- Option B labels: hidden until 5s of idle in the ready room, then fade in
-     staggered; any interaction before that resets the timer. Once shown, they stay. ---- */
+     staggered. Any real interaction resets the 5s timer; after they are shown, it fades them back out (~280ms, no stagger) and re-arms. ---- */
   let labelsShown = false, labelTimer = 0, quietScroll = 0;
   const LABEL_WAIT = 5000;
   function beginQuietScroll() { quietScroll++; }
   function endQuietScroll() {
     requestAnimationFrame(() => requestAnimationFrame(() => { quietScroll = Math.max(0, quietScroll - 1); }));
   }
-  function clampTags() {                                    // keep pills inside the 16:9 scene, including the portrait strip
+  function safeInset(name) {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+  }
+  function clampTags() {                                    // keep pills inside the scene and the visible viewport (slider, edge fade, iOS toolbar)
     const scene = $('#scene'); if (!scene) return;
     const s = scene.getBoundingClientRect();
-    const padX = 8;
-    const padY = matchMedia('(orientation:portrait)').matches ? Math.ceil(s.height * 0.05) + 8 : 8; // stay above the 5% edge fade
+    const pad = 8;
+    const fade = matchMedia('(orientation:portrait)').matches ? Math.ceil(s.height * 0.05) : 0;
+    const vv = window.visualViewport;
+    const vvLeft = vv ? vv.offsetLeft : 0;
+    const vvTop = vv ? vv.offsetTop : 0;
+    const vvRight = vvLeft + (vv ? vv.width : innerWidth);
+    const vvBottom = vvTop + (vv ? vv.height : innerHeight);
+    const sat = safeInset('--sat'), sar = safeInset('--sar'), sab = safeInset('--sab'), sal = safeInset('--sal');
+    let top = Math.max(s.top + fade + pad, vvTop + sat + pad);
+    let bottom = Math.min(s.bottom - fade - pad, vvBottom - sab - pad);
+    const sl = $('#slider');
+    if (sl && getComputedStyle(sl).display !== 'none') {
+      const sb = sl.getBoundingClientRect();
+      if (sb.height) bottom = Math.min(bottom, sb.top - pad);
+    }
+    const leftScene = s.left + pad, rightScene = s.right - pad;
+    const leftVis = vvLeft + sal + pad, rightVis = vvRight - sar - pad;
     for (const h of room.querySelectorAll('.hs')) {
       const tag = h.querySelector('.tag'); if (!tag) continue;
       const tx = parseFloat(tag.style.getPropertyValue('--tx')) || 0;
@@ -506,10 +527,16 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       tag.style.transition = 'none';
       const r = tag.getBoundingClientRect();
       let dx = 0, dy = 0;
-      if (r.left < s.left + padX) dx = (s.left + padX) - r.left;
-      if (r.right > s.right - padX) dx = (s.right - padX) - r.right;
-      if (r.top < s.top + padY) dy = (s.top + padY) - r.top;
-      if (r.bottom > s.bottom - padY) dy = (s.bottom - padY) - r.bottom;
+      let left = leftScene, right = rightScene;
+      // if the pill overlaps the visible viewport, also keep it fully on screen horizontally
+      if (r.right > leftVis && r.left < rightVis) {
+        left = Math.max(left, leftVis);
+        right = Math.min(right, rightVis);
+      }
+      if (r.left < left) dx = left - r.left;
+      if (r.right > right) dx = right - r.right;
+      if (r.top < top) dy = top - r.top;
+      if (r.bottom > bottom) dy = bottom - r.bottom;
       tag.style.setProperty('--tx', (tx + dx) + 'px');
       tag.style.setProperty('--ty', (ty + dy) + 'px');
       void tag.offsetWidth;
@@ -517,10 +544,16 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }
   }
   function showLabels() {
-    if (labelsShown) return;
+    if (labelsShown || current) return;
     labelsShown = true; clearTimeout(labelTimer);
     clampTags();
     room.classList.add('labels-on');
+  }
+  function hideLabels() {
+    if (!labelsShown) return;
+    labelsShown = false;
+    room.classList.remove('labels-on');
+    armLabels();
   }
   function armLabels() {
     if (labelsShown || !introDone || current) return;
@@ -528,14 +561,20 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     labelTimer = setTimeout(showLabels, LABEL_WAIT);
   }
   function bumpLabelTimer(e) {
-    if (labelsShown || !introDone) return;
+    if (!introDone) return;
     if (quietScroll && (!e || e.type === 'scroll')) return;  // ignore centreScroll / slider nudge, not a user swipe
-    armLabels();
+    if (labelsShown) hideLabels();
+    else armLabels();
   }
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
     addEventListener(ev, bumpLabelTimer, { passive: true, capture: true });
   scroller.addEventListener('scroll', bumpLabelTimer, { passive: true });
-  addEventListener('resize', () => { if (labelsShown || introDone) clampTags(); });
+  const onClamp = () => { if (labelsShown || introDone) clampTags(); };
+  addEventListener('resize', onClamp);
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', onClamp);
+    visualViewport.addEventListener('scroll', onClamp);       // iOS toolbar show/hide; not a room swipe, so it does not hide labels
+  }
   if (document.fonts) document.fonts.ready.then(() => { if (introDone) clampTags(); });
 
   /* ---- room framing (portrait: start the swipeable strip centred) ---- */
