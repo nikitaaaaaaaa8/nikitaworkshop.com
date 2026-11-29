@@ -223,6 +223,8 @@ a,button{touch-action:manipulation}
 .skip:hover,.skip:focus-visible{opacity:1;text-decoration:underline}
 #intro.busy .call,#intro.busy .skip{animation:none;transition:opacity .25s;opacity:0}
 #intro.busy .skip{pointer-events:none}
+/* Taps during door-open / push-in used to re-unlock and pause the zoom, freezing the screen. Swallow them. */
+#intro.busy .house{pointer-events:none;cursor:default}
 #room.hold .scene{opacity:0}
 /* static edge fade on desktop portrait only — driving --ea every frame is paint-heavy on WebKit phones */
 @media (orientation:portrait) and (hover:hover) and (pointer:fine){#vPush{--ea:1;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ea)) 0,#000 5%,#000 95%,rgba(0,0,0,var(--ea)) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,var(--ea)) 0,#000 5%,#000 95%,rgba(0,0,0,var(--ea)) 100%)}}
@@ -1030,6 +1032,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     setScale(0);
     await nearEnd(vDoor, .04 * RATE);
     vPush.playbackRate = PUSH;
+    pushWanted = true;
     if (!(await playClip(vPush))) throw new Error('push refused');
     vPush.classList.add('on'); vDoor.classList.remove('on'); vDoor.classList.remove('fade');
     dbg('push playing');
@@ -1050,7 +1053,9 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     })());
   }
 
+  let pushWanted = false;                                    // true once runVideo actually wants the push-in playing
   function unlockInGesture() {                               // play() must run in the same turn as the tap so iOS allows it
+    if (opened || introDone) return;                         // a later tap must not restart the door or pause the zoom
     attach('closed'); attach('door'); attach('push'); attach('fire');
     vDoor.playbackRate = RATE; vPush.playbackRate = PUSH;
     if (!closedPlaying) {
@@ -1058,7 +1063,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }
     if (!doorStart) doorStart = tryPlay(vDoor);
     else tryPlay(vDoor);
-    tryPlay(vPush).then(ok => { if (ok) vPush.pause(); });   // unlock only; do not seek (seeking drops WebKit to readyState 2)
+    tryPlay(vPush).then(ok => { if (ok && !pushWanted) vPush.pause(); });   // unlock only; do not seek (seeking drops WebKit to readyState 2)
     attach('fire');                                          // preload only — playing fire alongside door+push freezes it on WebKit
   }
 
