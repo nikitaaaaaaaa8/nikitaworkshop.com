@@ -147,12 +147,16 @@ a,button{touch-action:manipulation}
   .hs:hover .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
   .scene:has(.hs[data-sec="photo"]:hover)  .hs[data-sec="photo"]  .ring,
   .scene:has(.hs[data-sec="drone"]:hover)  .hs[data-sec="drone"]  .ring,
-  .scene:has(.hs[data-sec="social"]:hover) .hs[data-sec="social"] .ring
+  .scene:has(.hs[data-sec="social"]:hover) .hs[data-sec="social"] .ring,
+  .scene:has(.hs[data-sec="ai"]:hover)     .hs[data-sec="ai"]     .ring,
+  .scene:has(.hs[data-sec="testimonials"]:hover) .hs[data-sec="testimonials"] .ring
     {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
   .hs:focus-visible .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
   .scene:has(.hs[data-sec="photo"]:focus-visible)  .hs[data-sec="photo"]  .ring,
   .scene:has(.hs[data-sec="drone"]:focus-visible)  .hs[data-sec="drone"]  .ring,
-  .scene:has(.hs[data-sec="social"]:focus-visible) .hs[data-sec="social"] .ring
+  .scene:has(.hs[data-sec="social"]:focus-visible) .hs[data-sec="social"] .ring,
+  .scene:has(.hs[data-sec="ai"]:focus-visible)     .hs[data-sec="ai"]     .ring,
+  .scene:has(.hs[data-sec="testimonials"]:focus-visible) .hs[data-sec="testimonials"] .ring
     {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
   .hs:hover .tag{
     opacity:1;background:rgba(247,236,217,.92);
@@ -252,6 +256,22 @@ a,button{touch-action:manipulation}
 .contact-links a{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--wood-dark);color:#fff7ea;text-decoration:none;font-weight:700;width:fit-content;max-width:100%}
 .more{border-top:1px solid rgba(122,74,36,.22);padding-top:18px;margin-top:8px}
 .more h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px;color:var(--wood-dark)}
+
+/* Social page: Creative's 17:44 mock, scoped so other panels stay as they are */
+#sec-social .phones{margin:0 auto;max-width:524px}
+#sec-social .phones .pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2.4vw,16px);align-items:end}
+#sec-social .phones figure{margin:0;display:flex;flex-direction:column;align-items:center}
+#sec-social .phones img{display:block;width:100%;height:auto;aspect-ratio:1398/2868;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
+#sec-social .phones+.services{margin-top:26px}
+#sec-social .services{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sec-social .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
+#sec-social .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
+#sec-social .services li.wide{grid-column:1/-1}
+#sec-social .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
+#sec-social .more{border-top:1px solid rgba(122,74,36,.22);padding-top:20px;margin-top:8px}
+#sec-social .more h2{font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:normal;text-transform:none}
+#sec-social .more p{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
+@media (max-width:560px){#sec-social .services{grid-template-columns:1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:#fff8ec;border:1px solid rgba(122,74,36,.25);
   color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
@@ -397,6 +417,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       <a class="hs" href="#/social" data-sec="social" style="--cx:501;--cy:337;--w:152;--h:134;--label-i:2"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
       <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:722;--cy:331;--w:208;--h:68;--label-i:3"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
       <a class="hs tag-below" href="#/contact" data-sec="contact" style="--cx:852;--cy:462;--w:174;--h:158;--label-i:4"><span class="ring"></span><span class="dot"></span><span class="tag">Contact</span></a>
+      <a class="hs" href="#/ai" data-sec="ai" style="--cx:371;--cy:346;--w:98;--h:116;--label-i:5"><span class="ring"></span><span class="dot"></span><span class="tag">Business solutions</span></a>
+      <a class="hs" href="#/testimonials" data-sec="testimonials" style="--cx:519;--cy:485;--w:64;--h:84;--label-i:6"><span class="ring"></span><span class="dot"></span><span class="tag">Testimonials</span></a>
     </div>
   </div>
   <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Look left and right around the workshop" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -453,28 +475,73 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   const SECTIONS = {
     photo:   { title: 'Photo and Video', line: 'Photography and video editing.',                         art: [135, 281, 160, 270] },
     drone:   { title: 'Drone Stuff',     line: 'Aerial photo and video.',                               art: [616, 296, 214, 72] },
-    social:  { title: 'Social Media',    line: 'Social media and marketing that fits your business.',   art: [415, 260, 172, 154] },
+    social:  { title: 'Social Media',    socialPage: true },
     contact: { title: 'Contact',         line: 'Say hello.',                                            art: [764, 386, 178, 158], contact: true },
+    ai:            { title: 'Business solutions' },
+    testimonials:  { title: 'Testimonials' },
   };
-  const ORDER = ['photo','drone','social','contact'];
-  const ALIAS = { video: 'photo', marketing: 'social', computer: 'social', ai: 'social' };
+  const ORDER = ['photo','drone','social','contact','ai','testimonials'];
+  const ALIAS = { video: 'photo', marketing: 'social', computer: 'social' };
   const esc = s => s.replace(/&/g, '&amp;');
+
+  const SOCIAL_PAGE = `
+      <p class="lead">Same business, different social media guy</p>
+      <section class="phones" aria-label="Sample Instagram profile, before and after">
+        <div class="pair">
+          <figure>
+            <img src="assets/social/before-phone.png" width="1398" height="2868" alt="Sample Instagram profile before: a plain page with four dull posts" decoding="async">
+          </figure>
+          <figure>
+            <img src="assets/social/after-phone.png" width="1398" height="2868" alt="Sample Instagram profile after: a bright, full grid of reels and designed posts" decoding="async">
+          </figure>
+        </div>
+      </section>
+      <ul class="services">
+        <li><h3>Profile reset</h3><p>We’ll refresh what people see first: profile picture, bio, and story highlights. Phone, website, and address go on the profile, plus your schedule if there’s room. We’ll connect it to your Facebook page.</p></li>
+        <li><h3>Short form video</h3><p>We shoot, edit, and post. It’s your business. We just make sure it shows.</p></li>
+        <li><h3>Stories</h3><p>Stories that keep the page active, not only the highlights up top.</p></li>
+        <li><h3>Designed posts</h3><p>Designed posts for announcements, seasonal, promos, and contests.</p></li>
+        <li><h3>Guerrilla marketing</h3><p>Want the news out naturally, with no ads? We’ll spread it across several posts and channels so your audience actually hears it.</p></li>
+        <li><h3>Paid ads</h3><p>We set up and run ads on Meta, Google, and X. We work with all budgets.</p></li>
+        <li><h3>Promotional video</h3><p>Need to show off a new product or service? We’ll shoot a high quality video and put some paid ads behind it.</p></li>
+        <li><h3>Picture day</h3><p>We’ll send a photographer for updated photos of the business, for the page and for social.</p></li>
+        <li><h3>Creative</h3><p>Need ideas, a creative reel, or a trend that fits you? We’re not short on those.</p></li>
+        <li><h3>Cameras</h3><p>POV, a camera left running for the in between moments, or more than one angle. We’ll figure out the setup.</p></li>
+        <li><h3>Cross post</h3><p>Only have time to hit send on Facebook? We’ll put it on Instagram, Facebook, TikTok, X, and YouTube Shorts.</p></li>
+        <li><h3>Interact with followers</h3><p>We’ll reply to new messages and comments on all platforms.</p></li>
+        <li class="wide"><h3>Custom</h3><p>Don’t see it here? Every business is a little different. We can help you grow, or just take something off your plate.</p></li>
+      </ul>
+      <div class="more">
+        <h2>Just help or a full takeover</h2>
+        <p>Only need us to edit footage you send? That’s fine. We can take the whole thing off your plate, or just the one piece you don’t have time for.</p>
+      </div>`;
 
   const panels = $('#panels');
   for (const id of ORDER) {
-    const s = SECTIONS[id], [x, y, w, h] = s.art;
-    const bs = (1024 / w * 100).toFixed(2) + '% auto';
-    const bp = (x / (1024 - w) * 100).toFixed(2) + '% ' + (y / (576 - h) * 100).toFixed(2) + '%';
+    const s = SECTIONS[id];
     const el = document.createElement('section');
     el.className = 'panel'; el.id = 'sec-' + id; el.setAttribute('aria-labelledby', 'h-' + id);
-    el.innerHTML = `<div class="panel-in">
-      <a class="back-link" href="#/room"><span aria-hidden="true">←</span> Back to the workshop</a>
+    const back = `<a class="back-link" href="#/room"><span aria-hidden="true">←</span> Back to the workshop</a>`;
+    const h1 = `<h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>`;
+    let inner;
+    if (s.socialPage) {
+      inner = back + h1 + SOCIAL_PAGE;
+    } else if (!s.art) {
+      inner = back + h1;
+    } else {
+      const [x, y, w, h] = s.art;
+      const bs = (1024 / w * 100).toFixed(2) + '% auto';
+      const bp = (x / (1024 - w) * 100).toFixed(2) + '% ' + (y / (576 - h) * 100).toFixed(2) + '%';
+      inner = `${back}
       <div class="art" role="img" aria-label="${s.contact ? 'An envelope with a wax seal' : esc(s.title) + ' — from the workshop'}" style="--ar:${w}/${h};--bs:${bs};--bp:${bp}"></div>
-      <h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>
+      ${h1}
       <p class="lead">${esc(s.line)}</p>
       ${s.contact
         ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">@nikitaworkshop on Instagram</a></div>`
-        : `<span class="note">Placeholder — details coming soon</span>`}
+        : `<span class="note">Placeholder — details coming soon</span>`}`;
+    }
+    el.innerHTML = `<div class="panel-in">
+      ${inner}
 </div>`;
     panels.appendChild(el);
   }
