@@ -263,15 +263,21 @@ a,button{touch-action:manipulation}
 #sec-social .phones figure{margin:0;display:flex;flex-direction:column;align-items:center}
 #sec-social .phones img{display:block;width:100%;height:auto;aspect-ratio:1398/2868;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-social .phones+.services{margin-top:26px}
-#sec-social .services,#sec-photo .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#sec-social .services,#sec-photo .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
-#sec-social .services,#sec-photo .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
-#sec-social .services,#sec-photo .services li.wide{grid-column:1/-1}
-#sec-social .services,#sec-photo .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
+#sec-social .services,#sec-photo .services,#sec-drone .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sec-social .services,#sec-photo .services,#sec-drone .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
+#sec-social .services,#sec-photo .services,#sec-drone .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
+#sec-social .services,#sec-photo .services,#sec-drone .services li.wide{grid-column:1/-1}
+#sec-social .services,#sec-photo .services,#sec-drone .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
 #sec-social .more{border-top:1px solid rgba(122,74,36,.22);padding-top:20px;margin-top:8px}
 #sec-social .more h2{font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:normal;text-transform:none}
 #sec-social .more p{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
-@media (max-width:560px){#sec-social .services,#sec-photo .services{grid-template-columns:1fr}}
+@media (max-width:560px){#sec-social .services,#sec-photo .services,#sec-drone .services{grid-template-columns:1fr}}
+#sec-drone .faa-badge{display:inline-flex;align-items:center;margin:2px 0 0;padding:8px 16px;border-radius:999px;
+  font-size:14px;font-weight:700;line-height:1.2;color:var(--ink);
+  background:linear-gradient(180deg,#ffe7a8 0%,#ffc15a 48%,#d4922a 100%);
+  border:1px solid rgba(122,74,36,.45);
+  box-shadow:inset 0 1px 0 rgba(255,248,220,.85),inset 0 -1px 0 rgba(122,74,36,.22),0 1px 3px rgba(90,50,12,.2)}
+#sec-drone .faa-badge+.services{margin-top:26px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:#fff8ec;border:1px solid rgba(122,74,36,.25);
   color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
@@ -474,7 +480,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   // art = crop box of the room image in 1024x576 units: [x, y, w, h]
   const SECTIONS = {
     photo:   { title: 'Photo and Video', photoPage: true },
-    drone:   { title: 'Drone Stuff',     line: 'Aerial photo and video.',                               art: [616, 296, 214, 72] },
+    drone:   { title: 'Drone Stuff', dronePage: true },
     social:  { title: 'Social Media',    socialPage: true },
     contact: { title: 'Contact',         line: 'Say hello.',                                            art: [764, 386, 178, 158], contact: true },
     ai:            { title: 'Business solutions' },
@@ -524,6 +530,18 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>Editing</h3><p>Already have the footage? Send it over and we’ll edit it, podcast clips too.</p></li>
         <li><h3>Music videos</h3><p>Want a video for your song? We shoot it and edit it.</p></li>
       </ul>`;
+  const DRONE_PAGE = `
+      <p class="faa-badge">FAA Part 107 certified</p>
+      <ul class="services">
+        <li><h3>Surveying land</h3><p>We’ll map the land and turn the flight into orthomosaics, stockpile measurements, or 3D site models.</p></li>
+        <li><h3>Promotional footage</h3><p>Progress footage for trades like landscaping, so you can show the job as it moves.</p></li>
+        <li><h3>Infrastructure inspections</h3><p>We’ll fly the inspection and capture what’s hard to see from the ground.</p></li>
+        <li><h3>Construction progress</h3><p>We’ll document the site as it goes up and help estimate how much material is left.</p></li>
+        <li><h3>Search and rescue</h3><p>Extra eyes from the air when you need to cover more ground.</p></li>
+        <li><h3>Visual observer</h3><p>Need a VO? We can send one person, or a team of FAA Part 107 certified pilots.</p></li>
+        <li><h3>FPV flythroughs</h3><p>Business promo. Coming soon.</p></li>
+      </ul>`;
+
 
 
   const panels = $('#panels');
@@ -538,6 +556,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       inner = back + h1 + SOCIAL_PAGE;
     } else if (s.photoPage) {
       inner = back + h1 + PHOTO_PAGE;
+    } else if (s.dronePage) {
+      inner = back + h1 + DRONE_PAGE;
     } else if (!s.art) {
       inner = back + h1;
     } else {
