@@ -19,6 +19,8 @@
   --S:min(88vw,76vh,760px);
   --font:ui-rounded,"SF Pro Rounded","Nunito","Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
 }
+@font-face{font-family:Nunito;src:url(assets/fonts/nunito-700.woff) format("woff");
+  font-weight:700;font-style:normal;font-display:swap}
 @supports (height:100dvh){:root{--S:min(88vw,76dvh,760px)}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:var(--font);
@@ -107,43 +109,46 @@ a,button{touch-action:manipulation}
 #cat .cat-breathe > :not(.eye-open){opacity:0}
 #room:not(.ready) #cat{visibility:hidden}
 
-/* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size */
+/* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size.
+   Labels: Option B frosted cream pills. No glow/ring. Hidden until #room.labels-on, or hover/tap/.focus-visible. */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
   left:calc(var(--cx)*100%/1024);top:calc(var(--cy)*100%/576);
   width:calc(var(--w)*100%/1024);height:calc(var(--h)*100%/576);
-  min-width:48px;min-height:48px;transform:translate(-50%,-50%);border-radius:14px;outline:none;cursor:pointer}
-.hs .ring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  border:2px solid transparent;background:transparent;transition:background .22s,border-color .22s,box-shadow .22s}
+  min-width:48px;min-height:48px;transform:translate(-50%,-50%);border-radius:14px;outline:none;cursor:pointer;
+  -webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.hs .ring{position:absolute;inset:0;pointer-events:none;background:none;border:0}
 .hs .dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
   background:var(--glow);box-shadow:0 0 0 0 rgba(255,193,90,.7);opacity:0;pointer-events:none}
-.hs .tag{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px);white-space:nowrap;
-  background:var(--cream);color:var(--ink);font-size:14px;font-weight:700;padding:7px 12px;border-radius:999px;
-  box-shadow:0 6px 18px rgba(60,30,6,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:2}
-.hs.tag-below .tag{bottom:auto;top:calc(100% + 8px)}
+.hs .tag{position:absolute;left:50%;bottom:calc(100% + 8px);
+  transform:translate(calc(-50% + var(--tx,0px)), var(--ty,0px));
+  transform-origin:50% 100%;white-space:nowrap;pointer-events:none;z-index:2;
+  font-family:Nunito,var(--font);font-size:13px;font-weight:700;letter-spacing:.01em;line-height:1.2;
+  color:var(--ink);background:rgba(247,236,217,.78);
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);
+  padding:6px 12px;border-radius:999px;border:1px solid rgba(255,248,236,.90);
+  box-shadow:0 4px 14px rgba(60,30,6,.16), inset 0 1px 0 rgba(255,255,255,.45);
+  opacity:0;
+  transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .4s ease}
+.hs.tag-below .tag{bottom:auto;top:calc(100% + 6px);transform-origin:50% 0%}
 @media (orientation:portrait), (pointer:coarse){
-  .hs.tag-below .tag{bottom:calc(100% + 8px);top:auto}
+  .hs.tag-below .tag{bottom:calc(100% + 8px);top:auto;transform-origin:50% 100%}
 }
-/* Hover styling only for real hover devices: touch gets a direct, single-tap open (no hover-preview step) */
+#room.labels-on .hs .tag{opacity:1;transition-delay:calc(var(--label-i, 0) * 70ms)}
+#room:not(.labels-on) .hs .tag{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .28s ease;transition-delay:0s}
+.hs .tag.is-hover, .hs:hover .tag, .hs.tap .tag, .hs:focus-visible .tag{transition-delay:0s}
 @media (hover:hover) and (pointer:fine){
-  .hs:hover .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
-  .hs:hover .tag{opacity:1;transform:translate(-50%,0)}
-  .scene:has(.hs[data-sec="photo"]:hover)  .hs[data-sec="photo"]  .ring,
-  .scene:has(.hs[data-sec="drone"]:hover)  .hs[data-sec="drone"]  .ring,
-  .scene:has(.hs[data-sec="social"]:hover) .hs[data-sec="social"] .ring
-    {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
+  .hs:hover .tag{
+    opacity:1;background:rgba(247,236,217,.92);
+    transform:translate(calc(-50% + var(--tx,0px)), var(--ty,0px)) scale(1.04);
+    box-shadow:0 8px 18px rgba(60,30,6,.24), inset 0 1px 0 rgba(255,255,255,.55)}
 }
-/* Touch: no hover on phones, so a tap lights the object (and its twins) the same way hover does on desktop; JS holds .tap ~450ms */
-.hs{-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 @media (hover:none),(pointer:coarse){
-  .hs.tap .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45);transition-duration:.08s}
-  .hs.tap .tag{opacity:1;transform:translate(-50%,0)}
+  .hs.tap .tag{
+    opacity:1;background:rgba(247,236,217,.92);
+    transform:translate(calc(-50% + var(--tx,0px)), var(--ty,0px)) scale(1.04);
+    box-shadow:0 8px 18px rgba(60,30,6,.24), inset 0 1px 0 rgba(255,255,255,.55);transition-duration:.08s,.2s,.2s,.4s}
 }
-.hs:focus-visible .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
-.hs:focus-visible .tag{opacity:1;transform:translate(-50%,0)}
-.scene:has(.hs[data-sec="photo"]:focus-visible)  .hs[data-sec="photo"]  .ring,
-.scene:has(.hs[data-sec="drone"]:focus-visible)  .hs[data-sec="drone"]  .ring,
-.scene:has(.hs[data-sec="social"]:focus-visible) .hs[data-sec="social"] .ring
-  {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
+.hs:focus-visible .tag{opacity:1;outline:2px solid var(--wood);outline-offset:2px}
 
 /* Portrait phones: the wide room is a horizontally swipeable strip, centred, with the wall colours filling above/below */
 @media (orientation:portrait){
@@ -217,7 +222,8 @@ a,button{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){
   .panel{transition:opacity .2s;transform:none}
   .hs .dot{animation:none!important}
-  .hs .tag,.hs .ring{transition:none}
+  .hs .tag{transition:opacity .2s ease, background .2s ease, box-shadow .2s ease;transition-delay:0s!important}
+  .hs:hover .tag,.hs.tap .tag{transform:translate(calc(-50% + var(--tx,0px)), var(--ty,0px))}
   .fire{transition:none}
   .cat-breathe,#cat.settled .cat-breathe{animation:none}
   #cat .z,#cat.settled .z{animation:none;opacity:.8}
@@ -346,11 +352,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           </g>
         </g>
       </svg>
-      <a class="hs" href="#/photo"  data-sec="photo"  style="--cx:215;--cy:416;--w:140;--h:250"><span class="ring"></span><span class="dot"></span><span class="tag">Photo and Video</span></a>
-      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:298;--cy:227;--w:90;--h:90"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
-      <a class="hs" href="#/social" data-sec="social" style="--cx:501;--cy:337;--w:152;--h:134"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
-      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:722;--cy:331;--w:208;--h:68"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
-      <a class="hs tag-below" href="#/contact" data-sec="contact" style="--cx:852;--cy:462;--w:174;--h:158"><span class="ring"></span><span class="dot"></span><span class="tag">Contact</span></a>
+      <a class="hs" href="#/photo"  data-sec="photo"  style="--cx:215;--cy:416;--w:140;--h:250;--label-i:0"><span class="ring"></span><span class="dot"></span><span class="tag">Photo and Video</span></a>
+      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:298;--cy:227;--w:90;--h:90;--label-i:1"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
+      <a class="hs" href="#/social" data-sec="social" style="--cx:501;--cy:337;--w:152;--h:134;--label-i:2"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
+      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:722;--cy:331;--w:208;--h:68;--label-i:3"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
+      <a class="hs tag-below" href="#/contact" data-sec="contact" style="--cx:852;--cy:462;--w:174;--h:158;--label-i:4"><span class="ring"></span><span class="dot"></span><span class="tag">Contact</span></a>
     </div>
   </div>
   <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Look left and right around the workshop" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -449,10 +455,12 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       const p = $('#sec-' + next);
       p.scrollTop = 0; p.classList.add('show');
       room.inert = true; room.classList.add('interacted');
+      clearTimeout(labelTimer);
       requestAnimationFrame(() => $('#h-' + next).focus({ preventScroll: true }));
     } else if (introDone) {
       room.inert = false;
       if (lastHs) lastHs.focus({ preventScroll: true });
+      armLabels();
     }
   }
   addEventListener('hashchange', route);
@@ -478,8 +486,64 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }, { passive: true });
   scroller.addEventListener('touchmove', () => room.classList.add('interacted'), { once: true, passive: true });
 
+  /* ---- Option B labels: hidden until 5s of idle in the ready room, then fade in
+     staggered; any interaction before that resets the timer. Once shown, they stay. ---- */
+  let labelsShown = false, labelTimer = 0, quietScroll = 0;
+  const LABEL_WAIT = 5000;
+  function beginQuietScroll() { quietScroll++; }
+  function endQuietScroll() {
+    requestAnimationFrame(() => requestAnimationFrame(() => { quietScroll = Math.max(0, quietScroll - 1); }));
+  }
+  function clampTags() {                                    // keep pills inside the 16:9 scene, including the portrait strip
+    const scene = $('#scene'); if (!scene) return;
+    const s = scene.getBoundingClientRect();
+    const padX = 8;
+    const padY = matchMedia('(orientation:portrait)').matches ? Math.ceil(s.height * 0.05) + 8 : 8; // stay above the 5% edge fade
+    for (const h of room.querySelectorAll('.hs')) {
+      const tag = h.querySelector('.tag'); if (!tag) continue;
+      const tx = parseFloat(tag.style.getPropertyValue('--tx')) || 0;
+      const ty = parseFloat(tag.style.getPropertyValue('--ty')) || 0;
+      tag.style.transition = 'none';
+      const r = tag.getBoundingClientRect();
+      let dx = 0, dy = 0;
+      if (r.left < s.left + padX) dx = (s.left + padX) - r.left;
+      if (r.right > s.right - padX) dx = (s.right - padX) - r.right;
+      if (r.top < s.top + padY) dy = (s.top + padY) - r.top;
+      if (r.bottom > s.bottom - padY) dy = (s.bottom - padY) - r.bottom;
+      tag.style.setProperty('--tx', (tx + dx) + 'px');
+      tag.style.setProperty('--ty', (ty + dy) + 'px');
+      void tag.offsetWidth;
+      tag.style.transition = '';
+    }
+  }
+  function showLabels() {
+    if (labelsShown) return;
+    labelsShown = true; clearTimeout(labelTimer);
+    clampTags();
+    room.classList.add('labels-on');
+  }
+  function armLabels() {
+    if (labelsShown || !introDone || current) return;
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(showLabels, LABEL_WAIT);
+  }
+  function bumpLabelTimer(e) {
+    if (labelsShown || !introDone) return;
+    if (quietScroll && (!e || e.type === 'scroll')) return;  // ignore centreScroll / slider nudge, not a user swipe
+    armLabels();
+  }
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
+    addEventListener(ev, bumpLabelTimer, { passive: true, capture: true });
+  scroller.addEventListener('scroll', bumpLabelTimer, { passive: true });
+  addEventListener('resize', () => { if (labelsShown || introDone) clampTags(); });
+  if (document.fonts) document.fonts.ready.then(() => { if (introDone) clampTags(); });
+
   /* ---- room framing (portrait: start the swipeable strip centred) ---- */
-  function centreScroll() { scroller.scrollLeft = matchMedia('(orientation:portrait)').matches ? (scroller.scrollWidth - scroller.clientWidth) / 2 : 0; }
+  function centreScroll() {
+    beginQuietScroll();
+    scroller.scrollLeft = matchMedia('(orientation:portrait)').matches ? (scroller.scrollWidth - scroller.clientWidth) / 2 : 0;
+    endQuietScroll();
+  }
   addEventListener('resize', () => { if (introDone && matchMedia('(orientation:portrait)').matches && !room.classList.contains('interacted')) centreScroll(); });
 
   /* ---- ?debug=1: on-screen event log, for checking real iPhones ---- */
@@ -521,7 +585,10 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }, { passive: true });
   addEventListener('resize', () => { if (sliderOn()) syncKnob(); });
   const vFromX = x => (x + grabDx - slider.getBoundingClientRect().left - END - KNOB / 2) / travel();
-  function cancelNudge() { if (nudgeRaf) { cancelAnimationFrame(nudgeRaf); nudgeRaf = 0; } slider.classList.remove('nudge'); }
+  function cancelNudge() {
+    if (nudgeRaf) { cancelAnimationFrame(nudgeRaf); nudgeRaf = 0; endQuietScroll(); }
+    slider.classList.remove('nudge');
+  }
   slider.addEventListener('pointerdown', e => {
     if (e.button) return;
     cancelNudge(); dragging = true; slider.classList.add('drag'); try { slider.setPointerCapture(e.pointerId); } catch (_) {}
@@ -545,10 +612,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       if (room.classList.contains('interacted') || current || dragging) return;
       const base = scroller.scrollLeft / maxScroll(), A = .09, D = 1500, t0 = performance.now();
       slider.classList.add('nudge');
+      beginQuietScroll();
       const step = now => {
         const k = Math.min(1, (now - t0) / D), e = k * k * (3 - 2 * k);
         setV(base + A * Math.sin(2 * Math.PI * e));
-        if (k < 1) nudgeRaf = requestAnimationFrame(step); else { setV(base); nudgeRaf = 0; slider.classList.remove('nudge'); }
+        if (k < 1) nudgeRaf = requestAnimationFrame(step); else { setV(base); nudgeRaf = 0; slider.classList.remove('nudge'); endQuietScroll(); }
       };
       nudgeRaf = requestAnimationFrame(step);
     }, 700);
@@ -688,6 +756,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     if (!current) room.inert = false;
     centreScroll(); if (sliderOn()) syncKnob();
     dbg('intro finished'); settleCat(); queueNudge(); catPeekLoop();
+    requestAnimationFrame(() => { clampTags(); armLabels(); });
   }
   async function fadeOut(ms, fadeCat) {
     startFire();
