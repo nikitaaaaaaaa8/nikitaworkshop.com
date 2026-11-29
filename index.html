@@ -53,9 +53,8 @@ a,button{touch-action:manipulation}
 .hint{position:absolute;z-index:3;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;margin:0;
   font-size:13px;color:#fff7ea;text-shadow:0 1px 6px rgba(70,35,8,.65);pointer-events:none;
   transition:opacity .8s ease .2s}
-.hint .t{display:none}
 .hint .m{display:inline}
-@media (hover:hover) and (pointer:fine){.hint .t{display:inline}.hint .m{display:none}}
+@media (hover:hover) and (pointer:fine){.hint{display:none}}
 #room.interacted .hint{opacity:0}
 
 /* ---------- PHONE SLIDER: wooden plank + brass knob under the floor (portrait touch only) ---------- */
@@ -156,11 +155,31 @@ a,button{touch-action:manipulation}
 @media (orientation:portrait){
   .scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
   .scroll::-webkit-scrollbar{display:none}
+  /* Cap strip height so ~45% of the 16:9 room stays on screen — cat + stove fit together at the Contact end on tall phones. */
   .scene{position:relative;left:auto;top:auto;transform:none;flex:none;
-    height:72vh;width:calc(72vh*16/9);margin-top:calc((100vh - 72vh)/2);
+    --strip-h:min(72vh, calc(100vw * 9 / 16 / 0.45));
+    height:var(--strip-h);width:calc(var(--strip-h)*16/9);margin-top:calc((100vh - var(--strip-h))/2);
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 95%,transparent 100%);
             mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 95%,transparent 100%)}
-  @supports (height:100dvh){.scene{height:72dvh;width:calc(72dvh*16/9);margin-top:calc((100dvh - 72dvh)/2)}}
+  @supports (height:100dvh){.scene{
+    --strip-h:min(72dvh, calc(100vw * 9 / 16 / 0.45));
+    height:var(--strip-h);width:calc(var(--strip-h)*16/9);margin-top:calc((100dvh - var(--strip-h))/2)}}
+}
+
+/* Phones in landscape: contain the 16:9 room in the safe viewport instead of the desktop cover crop, so the floor, cat, and feet stay visible. Brand and hint sit in the letterbox. No pan, so hide the swipe hint. */
+@media (pointer:coarse) and (orientation:landscape){
+  .scroll{overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+    --land-pad-t:max(36px, calc(env(safe-area-inset-top) + 22px));
+    --land-pad-r:max(8px, env(safe-area-inset-right));
+    --land-pad-b:max(36px, calc(env(safe-area-inset-bottom) + 28px));
+    --land-pad-l:max(8px, env(safe-area-inset-left));
+    padding:var(--land-pad-t) var(--land-pad-r) var(--land-pad-b) var(--land-pad-l)}
+  .scene{position:relative;left:auto;top:auto;transform:none;margin:0;flex:none;
+    width:min(calc(100vw - var(--land-pad-l) - var(--land-pad-r)), calc((100vh - var(--land-pad-t) - var(--land-pad-b)) * 16 / 9));
+    height:auto;aspect-ratio:16/9}
+  @supports (height:100dvh){.scene{
+    width:min(calc(100vw - var(--land-pad-l) - var(--land-pad-r)), calc((100dvh - var(--land-pad-t) - var(--land-pad-b)) * 16 / 9))}}
+  .hint .m{display:none}
 }
 
 /* ---------- INTRO (video clips) ---------- */
@@ -365,7 +384,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     <div class="plank"><span class="chev l" aria-hidden="true"></span><span class="chev r" aria-hidden="true"></span><div class="groove"></div></div>
     <div class="knob" id="knob"></div>
   </div>
-  <p class="hint"><span class="t">Hover over anything in the room — it’s all clickable</span><span class="m">Slide or swipe to look around · tap anything</span></p>
+  <p class="hint"><span class="m">Slide or swipe to look around</span></p>
 </main>
 
 <!-- INTRO -->
@@ -435,7 +454,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       <h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>
       <p class="lead">${esc(s.line)}</p>
       ${s.contact
-        ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" rel="noopener">@nikitaworkshop on Instagram</a></div>`
+        ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">@nikitaworkshop on Instagram</a></div>`
         : `<span class="note">Placeholder — details coming soon</span>`}
 </div>`;
     panels.appendChild(el);
@@ -580,7 +599,12 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     scroller.scrollLeft = matchMedia('(orientation:portrait)').matches ? (scroller.scrollWidth - scroller.clientWidth) / 2 : 0;
     endQuietScroll();
   }
-  addEventListener('resize', () => { if (introDone && matchMedia('(orientation:portrait)').matches && !room.classList.contains('interacted')) centreScroll(); });
+  addEventListener('resize', () => {
+    if (!introDone) return;
+    /* Zero leftover portrait scrollLeft on rotate so the contained landscape room is not shifted off-screen. */
+    if (!matchMedia('(orientation:portrait)').matches) centreScroll();
+    else if (!room.classList.contains('interacted')) centreScroll();
+  });
 
   /* ---- ?debug=1: on-screen event log, for checking real iPhones ---- */
   const DEBUG = /[?&]debug=1(&|$)/.test(location.search), T0 = performance.now(), dbgLines = [];
