@@ -10,7 +10,7 @@
 <meta property="og:description" content="Photo and Video, Drone Stuff, and Social Media.">
 <meta property="og:image" content="https://nikitaaaaaaaa8.github.io/nikitaworkshop.com/assets/og-1200x630.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="preload" as="image" href="assets/video/closed-loop.webp?v=baked1" type="image/webp">
+<link rel="preload" as="image" href="assets/video/closed-loop.webp?v=smoke3" type="image/webp">
 <link rel="preload" as="image" href="assets/video/poster-closed.webp" type="image/webp">
 <style>
 :root{
@@ -360,7 +360,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <div id="wbg"></div>
   <button class="skip" id="skip" type="button">Skip</button>
   <button class="house" id="house" type="button" aria-label="Open the workshop door">
-    <img id="posterClosed" src="assets/video/closed-loop.webp?v=baked1" width="1024" height="1024" fetchpriority="high" decoding="async"
+    <img id="posterClosed" src="assets/video/closed-loop.webp?v=smoke3" width="1024" height="1024" fetchpriority="high" decoding="async"
          alt="Nikita Workshop logo: a small wooden workshop with a closed barn door, a lit window and smoke drifting from the chimney">
     <img id="posterOpen" src="assets/video/poster-open.webp" width="1024" height="1024" alt="" decoding="async">
     <video id="vClosed" class="on" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="assets/video/poster-closed.webp" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
@@ -372,7 +372,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       v.muted=true; v.defaultMuted=true; v.playsInline=true; v.autoplay=true; v.loop=true;
       v.setAttribute('muted',''); v.setAttribute('autoplay',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
       var mobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-      v.src='assets/video/closed-loop'+(mobile?'-mobile':'')+'.mp4?v=baked1';
+      v.src='assets/video/closed-loop'+(mobile?'-mobile':'')+'.mp4?v=smoke3';
       v.__att=true; v.__want=true;
       var play=function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); };
       play();
@@ -592,7 +592,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   for (const v of [vClosed, vDoor, vPush, vFire]) watch(v);
   dbg(`ua=${ua.replace(/\(.*?\)/, '(…)').slice(0, 90)} mobile=${mobile} apple=${apple} ext=${EXT}${SUF} reduce=${reduce} vw=${innerWidth}x${innerHeight}`);
 
-  function srcOf(name, ext, suf) { return `assets/video/${name}${suf}.${ext}?v=baked1`; }
+  function srcOf(name, ext, suf) { const q = (name === 'closed-loop' || name === 'door-open') ? 'smoke3' : 'baked1'; return `assets/video/${name}${suf}.${ext}?v=${q}`; }
   function primeEl(v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
