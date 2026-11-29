@@ -278,6 +278,11 @@ a,button{touch-action:manipulation}
   border:1px solid rgba(122,74,36,.45);
   box-shadow:inset 0 1px 0 rgba(255,248,220,.85),inset 0 -1px 0 rgba(122,74,36,.22),0 1px 3px rgba(90,50,12,.2)}
 #sec-drone .faa-badge+.services{margin-top:26px}
+#sec-testimonials .reviews{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr;gap:12px}
+#sec-testimonials .review{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
+#sec-testimonials .stars{margin:0 0 10px;font-size:20px;line-height:1.2;letter-spacing:3px;color:#d4922a}
+#sec-testimonials .quote{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
+#sec-testimonials .who{margin:12px 0 0;font-family:Nunito,sans-serif;font-weight:700;font-size:15px;line-height:1.3;color:#43280f}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:#fff8ec;border:1px solid rgba(122,74,36,.25);
   color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
@@ -484,7 +489,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     social:  { title: 'Social Media',    socialPage: true },
     contact: { title: 'Contact',         line: 'Say hello.',                                            art: [764, 386, 178, 158], contact: true },
     ai:            { title: 'Business solutions', aiPage: true },
-    testimonials:  { title: 'Testimonials' },
+    testimonials:  { title: 'Testimonials', testimonialsPage: true },
   };
   const ORDER = ['photo','drone','social','contact','ai','testimonials'];
   const ALIAS = { video: 'photo', marketing: 'social', computer: 'social' };
@@ -553,8 +558,54 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>SEO and AI search</h3><p>We work on how people find you on Google and in AI search.</p></li>
       </ul>`;
 
-
-
+  const TESTIMONIALS_PAGE = `
+<ul class="reviews">
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">We’ve been extremely happy working with Nikita Workshop on our social media and creative content. Nikita takes the time to understand our goals, and we really appreciate our regular meetings, collaboration, and fresh ideas. Our practice manager is very happy with the content, and our monthly reports are always delivered on time. Whether it’s social media, a new graphic, a video, or any creative project we need help with, Nikita is our guy. He’s reliable, creative, easy to work with, and we highly recommend him.</p>
+  <p class="who">Bridgewater Vet</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita shoots all of my gigs, and he’s my go-to guy for a reason. He always shows up prepared with multiple cameras, tripods, batteries, cables, and anything else he might need. Setup is a breeze, and whenever something unexpected comes up, he somehow already has a solution. He’s reliable, professional, and makes filming my events effortless. I wouldn’t trust anyone else to capture my gigs.</p>
+  <p class="who">Elijah Taylor</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">I had Nikita film my birthday party, and honestly, the footage speaks for itself. He captured the energy, fun, and candid moments of the night beautifully. The cinematic quality is incredible, and the final edits were thoughtfully put together and delivered in a timely manner. He was easygoing, fun to have around, and fit right into the party. I couldn’t have asked for a better way to relive the memories.</p>
+  <p class="who">Kyle</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita did an incredible job capturing our country club. His timing was impeccable, catching the property during civil twilight when the evening sky and our exterior lighting came together perfectly. The footage showcases our building beautifully and really captures the atmosphere we wanted. Professional service, great pricing, and outstanding results. Highly recommend Nikita Workshop!</p>
+  <p class="who">John</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita and his team put on an incredible drone light show at our wedding, and it was truly one of the most memorable parts of the evening. The 50 drones, paired with custom designed visuals, created a spectacle that most of our guests had never experienced before. Everything was beautifully executed, and it made our wedding feel even more special and unique. Thank you, Nikita, for giving us and our guests a memory we’ll never forget!</p>
+  <p class="who">Dennis and Sarah</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita has been a huge help to our team at Authors Unite. From editing podcast clips and creating promotional content to helping document our business trips, he was always willing to take on whatever we needed. He’s versatile, dependable, creative, and easy to work with. No matter what we threw his way, he was happy to get it done and always delivered. We really appreciate having someone like Nikita in our corner.</p>
+  <p class="who">Authors Unite</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita came through on short notice and did an excellent job shooting my event. I actually met him at the club while he was already there filming another DJ, and he was able to help me out last minute. He even included the edit at no extra charge, and the finished video came out great. Super easy to work with, generous, and talented. Five stars all around! ⭐️⭐️⭐️⭐️⭐️</p>
+  <p class="who">Banks</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita was instrumental in getting our business off the ground. He helped us with everything from setting up our POS systems, printers, and business integrations to logos, websites, permits, paperwork, and automations. He made what could have been an overwhelming process much easier and was always willing to help us figure things out. Having someone who could handle both the technical and creative sides of launching a business was invaluable. We truly appreciate everything he did to help us get started and would highly recommend Nikita Workshop.</p>
+  <p class="who">Faceclock gallery</p>
+</li>
+<li class="review">
+  <p class="stars" aria-label="5 stars">★★★★★</p>
+  <p class="quote">Nikita Workshop was a huge help in getting our consignment store up and running. He set up our shop by size kiosk, unified our online and in store inventory, installed and configured our POS system, card readers, and label printers, and designed our logo and website. Nikita was a huge help to our store.</p>
+  <p class="who">Vault215</p>
+</li>
+</ul>`;
 
   const panels = $('#panels');
   for (const id of ORDER) {
@@ -572,6 +623,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       inner = back + h1 + DRONE_PAGE;
     } else if (s.aiPage) {
       inner = back + h1 + AI_PAGE;
+    } else if (s.testimonialsPage) {
+      inner = back + h1 + TESTIMONIALS_PAGE;
     } else if (!s.art) {
       inner = back + h1;
     } else {
