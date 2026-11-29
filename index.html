@@ -195,6 +195,8 @@ a,button{touch-action:manipulation}
 .art{width:min(220px,58%);aspect-ratio:var(--ar);margin:18px 0 6px;border-radius:22px;background-repeat:no-repeat;
   background-size:var(--bs);background-position:var(--bp);box-shadow:0 12px 30px rgba(90,50,12,.25),inset 0 0 0 3px rgba(255,236,200,.55)}
 .panel.show .art{background-image:url(assets/room-1280.webp?v=baked1);background-image:image-set(url(assets/room-1280.avif?v=baked1) type('image/avif'),url(assets/room-1280.webp?v=baked1) type('image/webp'))}
+#sec-contact .art{--ar:1/1!important;background-size:cover!important;background-position:center!important}
+.panel.show#sec-contact .art{background-image:url(assets/tiles/envelope-1x.webp);background-image:image-set(url(assets/tiles/envelope-1x.webp) 1x,url(assets/tiles/envelope-2x.webp) 2x)}
 .panel h1{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:18px 0 10px;letter-spacing:-.01em;outline:none}
 .panel p.lead{font-size:clamp(17px,4.6vw,20px);line-height:1.45;margin:0 0 18px;color:#5b3a1c}
 .note{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood-dark);background:var(--cream-2);
@@ -418,7 +420,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     el.className = 'panel'; el.id = 'sec-' + id; el.setAttribute('aria-labelledby', 'h-' + id);
     el.innerHTML = `<div class="panel-in">
       <a class="back-link" href="#/room"><span aria-hidden="true">←</span> Back to the workshop</a>
-      <div class="art" role="img" aria-label="${esc(s.title)} — from the workshop" style="--ar:${w}/${h};--bs:${bs};--bp:${bp}"></div>
+      <div class="art" role="img" aria-label="${s.contact ? 'An envelope with a wax seal' : esc(s.title) + ' — from the workshop'}" style="--ar:${w}/${h};--bs:${bs};--bp:${bp}"></div>
       <h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>
       <p class="lead">${esc(s.line)}</p>
       ${s.contact
