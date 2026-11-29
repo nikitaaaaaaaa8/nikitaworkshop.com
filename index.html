@@ -424,9 +424,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       ${s.contact
         ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" rel="noopener">@nikitaworkshop on Instagram</a></div>`
         : `<span class="note">Placeholder — details coming soon</span>`}
-      ${s.contact ? '' : `<nav class="more" aria-label="More from the workshop"><h2>More from the workshop</h2><div class="chips">
-        ${ORDER.filter(o => o !== id).map(o => `<a href="#/${o}">${esc(SECTIONS[o].title)}</a>`).join('')}
-      </div></nav>`}</div>`;
+</div>`;
     panels.appendChild(el);
   }
 
