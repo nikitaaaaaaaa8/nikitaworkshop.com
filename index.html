@@ -263,15 +263,15 @@ a,button{touch-action:manipulation}
 #sec-social .phones figure{margin:0;display:flex;flex-direction:column;align-items:center}
 #sec-social .phones img{display:block;width:100%;height:auto;aspect-ratio:1398/2868;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-social .phones+.services{margin-top:26px}
-#sec-social .services{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#sec-social .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
-#sec-social .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
-#sec-social .services li.wide{grid-column:1/-1}
-#sec-social .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
+#sec-social .services,#sec-photo .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sec-social .services,#sec-photo .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
+#sec-social .services,#sec-photo .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
+#sec-social .services,#sec-photo .services li.wide{grid-column:1/-1}
+#sec-social .services,#sec-photo .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
 #sec-social .more{border-top:1px solid rgba(122,74,36,.22);padding-top:20px;margin-top:8px}
 #sec-social .more h2{font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:normal;text-transform:none}
 #sec-social .more p{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
-@media (max-width:560px){#sec-social .services{grid-template-columns:1fr}}
+@media (max-width:560px){#sec-social .services,#sec-photo .services{grid-template-columns:1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;background:#fff8ec;border:1px solid rgba(122,74,36,.25);
   color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
@@ -473,7 +473,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   /* ---- section content (placeholder copy; Nikita can edit freely) ---- */
   // art = crop box of the room image in 1024x576 units: [x, y, w, h]
   const SECTIONS = {
-    photo:   { title: 'Photo and Video', line: 'Photography and video editing.',                         art: [135, 281, 160, 270] },
+    photo:   { title: 'Photo and Video', photoPage: true },
     drone:   { title: 'Drone Stuff',     line: 'Aerial photo and video.',                               art: [616, 296, 214, 72] },
     social:  { title: 'Social Media',    socialPage: true },
     contact: { title: 'Contact',         line: 'Say hello.',                                            art: [764, 386, 178, 158], contact: true },
@@ -512,6 +512,19 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li class="wide"><h3>Custom</h3><p>Don’t see it here? Every business is a little different. We can help you grow, or just take something off your plate.</p></li>
       </ul>
 `;
+  const PHOTO_PAGE = `
+      <ul class="services">
+        <li><h3>Real estate photo</h3><p>Your standard home photos, with Nikita’s touch.</p></li>
+        <li><h3>Real estate walkthrough video</h3><p>We’ll shoot a cinematic walkthrough of the highlights of the house.</p></li>
+        <li><h3>Concert or night life</h3><p>Incredible in low light, for those evening moods.</p></li>
+        <li><h3>Birthdays</h3><p>We capture the real emotions of a beautiful moment, so you can keep the memory.</p></li>
+        <li><h3>Promotional content</h3><p>Want a commercial level video for your business? We’ll shoot it.</p></li>
+        <li><h3>DJ sets</h3><p>We film your set with more than one camera and deliver the edit.</p></li>
+        <li><h3>Events</h3><p>Parties, club nights, and the ones that come up last minute.</p></li>
+        <li><h3>Editing</h3><p>Already have the footage? Send it over and we’ll edit it, podcast clips too.</p></li>
+        <li><h3>Music videos</h3><p>Want a video for your song? We shoot it and edit it.</p></li>
+      </ul>`;
+
 
   const panels = $('#panels');
   for (const id of ORDER) {
@@ -523,6 +536,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     let inner;
     if (s.socialPage) {
       inner = back + h1 + SOCIAL_PAGE;
+    } else if (s.photoPage) {
+      inner = back + h1 + PHOTO_PAGE;
     } else if (!s.art) {
       inner = back + h1;
     } else {
