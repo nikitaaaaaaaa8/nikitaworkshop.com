@@ -263,15 +263,15 @@ a,button{touch-action:manipulation}
 #sec-social .phones figure{margin:0;display:flex;flex-direction:column;align-items:center}
 #sec-social .phones img{display:block;width:100%;height:auto;aspect-ratio:1398/2868;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-social .phones+.services{margin-top:26px}
-#sec-social .services,#sec-photo .services,#sec-drone .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#sec-social .services,#sec-photo .services,#sec-drone .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
-#sec-social .services,#sec-photo .services,#sec-drone .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
-#sec-social .services,#sec-photo .services,#sec-drone .services li.wide{grid-column:1/-1}
-#sec-social .services,#sec-photo .services,#sec-drone .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
+#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
+#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
+#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services li.wide{grid-column:1/-1}
+#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
 #sec-social .more{border-top:1px solid rgba(122,74,36,.22);padding-top:20px;margin-top:8px}
 #sec-social .more h2{font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:normal;text-transform:none}
 #sec-social .more p{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
-@media (max-width:560px){#sec-social .services,#sec-photo .services,#sec-drone .services{grid-template-columns:1fr}}
+@media (max-width:560px){#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{grid-template-columns:1fr}}
 #sec-drone .faa-badge{display:inline-flex;align-items:center;margin:2px 0 0;padding:8px 16px;border-radius:999px;
   font-size:14px;font-weight:700;line-height:1.2;color:var(--ink);
   background:linear-gradient(180deg,#ffe7a8 0%,#ffc15a 48%,#d4922a 100%);
@@ -483,7 +483,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     drone:   { title: 'Drone Stuff', dronePage: true },
     social:  { title: 'Social Media',    socialPage: true },
     contact: { title: 'Contact',         line: 'Say hello.',                                            art: [764, 386, 178, 158], contact: true },
-    ai:            { title: 'Business solutions' },
+    ai:            { title: 'Business solutions', aiPage: true },
     testimonials:  { title: 'Testimonials' },
   };
   const ORDER = ['photo','drone','social','contact','ai','testimonials'];
@@ -541,6 +541,17 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>Visual observer</h3><p>Need a VO? We can send one person, or a team of FAA Part 107 certified pilots.</p></li>
         <li><h3>FPV flythroughs</h3><p>Business promo. Coming soon.</p></li>
       </ul>`;
+  const AI_PAGE = `
+      <ul class="services">
+        <li><h3>AI integration</h3><p>We simplify your systems and take the most mundane tasks off your plate.</p></li>
+        <li><h3>Business listings</h3><p>Google, Apple Maps, Yelp, and the right account in the right places.</p></li>
+        <li><h3>Google reviews</h3><p>We help you get real Google reviews from real customers.</p></li>
+        <li><h3>Website design and building</h3><p>We’ll design your site and build it.</p></li>
+        <li><h3>Inventory management</h3><p>We set up the software and find solutions to the problems that keep coming up.</p></li>
+        <li><h3>Effortless migration</h3><p>Upgrade from a legacy system with as little downtime as possible, and without losing your data.</p></li>
+        <li><h3>SEO and AI search</h3><p>We work on how people find you on Google and in AI search.</p></li>
+      </ul>`;
+
 
 
 
@@ -558,6 +569,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       inner = back + h1 + PHOTO_PAGE;
     } else if (s.dronePage) {
       inner = back + h1 + DRONE_PAGE;
+    } else if (s.aiPage) {
+      inner = back + h1 + AI_PAGE;
     } else if (!s.art) {
       inner = back + h1;
     } else {
