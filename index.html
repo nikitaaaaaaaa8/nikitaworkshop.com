@@ -500,45 +500,41 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   function safeInset(name) {
     return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
   }
-  function clampTags() {                                    // keep pills inside the scene and the visible viewport (slider, edge fade, iOS toolbar)
+  function clampTags() {                                    // keep each pill on its hotspot; only nudge to stay inside the 16:9 room (and above the slider / iOS toolbar). Never pull a pill into the current viewport — those offsets go stale after a swipe.
     const scene = $('#scene'); if (!scene) return;
     const s = scene.getBoundingClientRect();
     const pad = 8;
     const fade = matchMedia('(orientation:portrait)').matches ? Math.ceil(s.height * 0.05) : 0;
     const vv = window.visualViewport;
-    const vvLeft = vv ? vv.offsetLeft : 0;
     const vvTop = vv ? vv.offsetTop : 0;
-    const vvRight = vvLeft + (vv ? vv.width : innerWidth);
     const vvBottom = vvTop + (vv ? vv.height : innerHeight);
-    const sat = safeInset('--sat'), sar = safeInset('--sar'), sab = safeInset('--sab'), sal = safeInset('--sal');
-    let top = Math.max(s.top + fade + pad, vvTop + sat + pad);
-    let bottom = Math.min(s.bottom - fade - pad, vvBottom - sab - pad);
+    const sat = safeInset('--sat'), sab = safeInset('--sab');
+    let top = s.top + fade + pad;
+    let bottom = s.bottom - fade - pad;
+    // vertical only: don't slide under the Safari toolbar or the portrait slider when the hotspot is in view
+    top = Math.max(top, vvTop + sat + pad);
+    bottom = Math.min(bottom, vvBottom - sab - pad);
     const sl = $('#slider');
     if (sl && getComputedStyle(sl).display !== 'none') {
       const sb = sl.getBoundingClientRect();
       if (sb.height) bottom = Math.min(bottom, sb.top - pad);
     }
-    const leftScene = s.left + pad, rightScene = s.right - pad;
-    const leftVis = vvLeft + sal + pad, rightVis = vvRight - sar - pad;
+    const left = s.left + pad, right = s.right - pad;
     for (const h of room.querySelectorAll('.hs')) {
       const tag = h.querySelector('.tag'); if (!tag) continue;
-      const tx = parseFloat(tag.style.getPropertyValue('--tx')) || 0;
-      const ty = parseFloat(tag.style.getPropertyValue('--ty')) || 0;
       tag.style.transition = 'none';
+      tag.style.setProperty('--tx', '0px');
+      tag.style.setProperty('--ty', '0px');
+      void tag.offsetWidth;
       const r = tag.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) { tag.style.transition = ''; continue; }
       let dx = 0, dy = 0;
-      let left = leftScene, right = rightScene;
-      // if the pill overlaps the visible viewport, also keep it fully on screen horizontally
-      if (r.right > leftVis && r.left < rightVis) {
-        left = Math.max(left, leftVis);
-        right = Math.min(right, rightVis);
-      }
       if (r.left < left) dx = left - r.left;
       if (r.right > right) dx = right - r.right;
       if (r.top < top) dy = top - r.top;
       if (r.bottom > bottom) dy = bottom - r.bottom;
-      tag.style.setProperty('--tx', (tx + dx) + 'px');
-      tag.style.setProperty('--ty', (ty + dy) + 'px');
+      tag.style.setProperty('--tx', dx + 'px');
+      tag.style.setProperty('--ty', dy + 'px');
       void tag.offsetWidth;
       tag.style.transition = '';
     }
@@ -553,6 +549,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     if (!labelsShown) return;
     labelsShown = false;
     room.classList.remove('labels-on');
+    clampTags();                                            // recompute from zero so a later .tap isn't sitting on a stale offset
     armLabels();
   }
   function armLabels() {
@@ -568,8 +565,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
     addEventListener(ev, bumpLabelTimer, { passive: true, capture: true });
-  scroller.addEventListener('scroll', bumpLabelTimer, { passive: true });
-  const onClamp = () => { if (labelsShown || introDone) clampTags(); };
+  scroller.addEventListener('scroll', e => { bumpLabelTimer(e); if (introDone) clampTags(); }, { passive: true });
+  const onClamp = () => { if (introDone) clampTags(); };
   addEventListener('resize', onClamp);
   if (window.visualViewport) {
     visualViewport.addEventListener('resize', onClamp);
