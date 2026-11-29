@@ -111,7 +111,8 @@ a,button{touch-action:manipulation}
 #room:not(.ready) #cat{visibility:hidden}
 
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size.
-   Labels: Option B frosted cream pills. No glow/ring. Hidden until #room.labels-on, or hover/tap/.focus-visible. */
+   Labels: Option B frosted cream pills. The 5s idle fade is phone / coarse-pointer only.
+   On a computer (hover:hover and pointer:fine), a pill shows only on hover or :focus-visible, with the restored hover glow. */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
   left:calc(var(--cx)*100%/1024);top:calc(var(--cy)*100%/576);
   width:calc(var(--w)*100%/1024);height:calc(var(--h)*100%/576);
@@ -138,6 +139,18 @@ a,button{touch-action:manipulation}
 #room:not(.labels-on) .hs .tag{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .28s ease;transition-delay:0s}
 .hs .tag.is-hover, .hs:hover .tag, .hs.tap .tag, .hs:focus-visible .tag{transition-delay:0s}
 @media (hover:hover) and (pointer:fine){
+  /* 4c92866 hover glow — computer only. Do not restore the phone tap glow. */
+  .hs .ring{border-radius:inherit;border:2px solid transparent;background:transparent;transition:background .22s,border-color .22s,box-shadow .22s}
+  .hs:hover .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
+  .scene:has(.hs[data-sec="photo"]:hover)  .hs[data-sec="photo"]  .ring,
+  .scene:has(.hs[data-sec="drone"]:hover)  .hs[data-sec="drone"]  .ring,
+  .scene:has(.hs[data-sec="social"]:hover) .hs[data-sec="social"] .ring
+    {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
+  .hs:focus-visible .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
+  .scene:has(.hs[data-sec="photo"]:focus-visible)  .hs[data-sec="photo"]  .ring,
+  .scene:has(.hs[data-sec="drone"]:focus-visible)  .hs[data-sec="drone"]  .ring,
+  .scene:has(.hs[data-sec="social"]:focus-visible) .hs[data-sec="social"] .ring
+    {background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
   .hs:hover .tag{
     opacity:1;background:rgba(247,236,217,.92);
     transform:translate(calc(-50% + var(--tx,0px)), var(--ty,0px)) scale(1.04);
@@ -244,6 +257,7 @@ a,button{touch-action:manipulation}
   .panel{transition:opacity .2s;transform:none}
   .hs .dot{animation:none!important}
   .hs .tag{transition:opacity .2s ease, background .2s ease, box-shadow .2s ease;transition-delay:0s!important}
+  .hs .ring{transition:none}
   .hs:hover .tag,.hs.tap .tag{transform:translate(calc(-50% + var(--tx,0px)), var(--ty,0px))}
   .fire{transition:none}
   .cat-breathe,#cat.settled .cat-breathe{animation:none}
@@ -508,10 +522,17 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }, { passive: true });
   scroller.addEventListener('touchmove', () => room.classList.add('interacted'), { once: true, passive: true });
 
-  /* ---- Option B labels: hidden until 5s of idle in the ready room, then fade in
-     staggered. Any real interaction resets the 5s timer; after they are shown, it fades them back out (~280ms, no stagger) and re-arms. ---- */
+  /* ---- Option B labels: on phone / coarse pointer, hidden until 5s of idle in the
+     ready room, then fade in staggered. Any real interaction fades them out (~280ms) and re-arms.
+     On a computer (hover:hover and pointer:fine) the idle timer never runs — pills show only on hover / :focus-visible. ---- */
   let labelsShown = false, labelTimer = 0, quietScroll = 0;
   const LABEL_WAIT = 5000;
+  const finePointerMq = matchMedia('(hover:hover) and (pointer:fine)');
+  function phoneLabelIdle() { return !finePointerMq.matches; }
+  function disarmLabels() {
+    clearTimeout(labelTimer);
+    if (labelsShown) { labelsShown = false; room.classList.remove('labels-on'); }
+  }
   function beginQuietScroll() { quietScroll++; }
   function endQuietScroll() {
     requestAnimationFrame(() => requestAnimationFrame(() => { quietScroll = Math.max(0, quietScroll - 1); }));
@@ -559,7 +580,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }
   }
   function showLabels() {
-    if (labelsShown || current) return;
+    if (!phoneLabelIdle() || labelsShown || current) return;
     labelsShown = true; clearTimeout(labelTimer);
     clampTags();
     room.classList.add('labels-on');
@@ -572,11 +593,13 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     armLabels();
   }
   function armLabels() {
+    if (!phoneLabelIdle()) { disarmLabels(); return; }
     if (labelsShown || !introDone || current) return;
     clearTimeout(labelTimer);
     labelTimer = setTimeout(showLabels, LABEL_WAIT);
   }
   function bumpLabelTimer(e) {
+    if (!phoneLabelIdle()) { disarmLabels(); return; }
     if (!introDone) return;
     if (quietScroll && (!e || e.type === 'scroll')) return;  // ignore centreScroll / slider nudge, not a user swipe
     if (labelsShown) hideLabels();
@@ -584,6 +607,9 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
     addEventListener(ev, bumpLabelTimer, { passive: true, capture: true });
+  const onFinePointerChange = () => { if (phoneLabelIdle()) { if (introDone && !current) armLabels(); } else disarmLabels(); };
+  if (finePointerMq.addEventListener) finePointerMq.addEventListener('change', onFinePointerChange);
+  else if (finePointerMq.addListener) finePointerMq.addListener(onFinePointerChange);
   scroller.addEventListener('scroll', e => { bumpLabelTimer(e); if (introDone) clampTags(); }, { passive: true });
   const onClamp = () => { if (introDone) clampTags(); };
   addEventListener('resize', onClamp);
@@ -816,7 +842,141 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     if (!current) room.inert = false;
     centreScroll(); if (sliderOn()) syncKnob();
     dbg('intro finished'); settleCat(); queueNudge(); catPeekLoop();
-    requestAnimationFrame(() => { clampTags(); armLabels(); });
+    requestAnimationFrame(() => { clampTags(); armLabels(); setTimeout(playMousePeek, 600); });
+  }
+
+  /* v2 clay mouse: play the baked peek once per tab session after the room is ready.
+     Prefer the VP9 webm when its alpha actually composites; otherwise the animated webp.
+     Never leave a black box on screen. Crumbs and the sill stay painted in front of #mouseSlot. */
+  function playMousePeek() {
+    if (reduce) return;
+    try { if (sessionStorage.getItem('nw-mouse-v2')) return; } catch (e) {}
+    const slot = $('#mouseSlot'); if (!slot) return;
+    const hole = $('#mouseHole') || slot;
+    const startWhenVisible = (fn) => {
+      const visible = () => {
+        const r = hole.getBoundingClientRect();
+        const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
+        const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+        return w > 20 && h > 20;
+      };
+      if (visible()) { fn(); return; }
+      // Portrait strip: wait until the hole is on screen so the one peek isn't wasted off-frame.
+      if (typeof IntersectionObserver !== 'function') { fn(); return; }
+      const obs = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting && e.intersectionRect.width > 20 && e.intersectionRect.height > 20)) {
+          obs.disconnect(); fn();
+        }
+      }, { threshold: [0, 0.15, 0.4, 0.8] });
+      obs.observe(hole);
+    };
+    const WEBP = 'assets/mouse/mouse-peek-v2.webp?v=peekv2';
+    const WEBM = 'assets/mouse/mouse-peek-v2.webm?v=peekv2';
+    startWhenVisible(() => {
+    const mark = () => { try { sessionStorage.setItem('nw-mouse-v2', '1'); } catch (e) {} };
+    let hideTimer = 0;
+    const clearSlot = () => { clearTimeout(hideTimer); while (slot.firstChild) slot.removeChild(slot.firstChild); };
+    const hideAfter = (ms) => { clearTimeout(hideTimer); hideTimer = setTimeout(clearSlot, ms); };
+
+    const mountFO = (el) => {
+      const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+      fo.setAttribute('x', '44');
+      fo.setAttribute('y', '471');
+      fo.setAttribute('width', '70');
+      fo.setAttribute('height', '76');
+      const wrap = document.createElement('div');
+      wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      wrap.style.cssText = 'width:100%;height:100%;overflow:hidden;background:transparent';
+      el.style.cssText = 'width:100%;height:100%;display:block;object-fit:fill;background:transparent;pointer-events:none';
+      wrap.appendChild(el);
+      fo.appendChild(wrap);
+      clearSlot();
+      slot.appendChild(fo);
+    };
+
+    const playWebp = () => {
+      /* SVG <image> composites inside #mhClip on iOS WebKit; foreignObject inside a clipPath does not. */
+      const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+      img.setAttribute('x', '44');
+      img.setAttribute('y', '471');
+      img.setAttribute('width', '70');
+      img.setAttribute('height', '76');
+      img.setAttribute('href', WEBP);
+      img.setAttribute('preserveAspectRatio', 'none');
+      img.style.pointerEvents = 'none';
+      clearSlot();
+      slot.appendChild(img);
+      mark();
+      const startHide = () => hideAfter(2530);   // webp file loops infinitely; hide after one 2.5s play
+      img.addEventListener('load', startHide, { once: true });
+      hideAfter(2800);                           // fallback if load does not fire
+    };
+
+    const alphaOk = (video) => {
+      try {
+        const w = video.videoWidth, h = video.videoHeight;
+        if (w < 2 || h < 2) return false;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true, alpha: true });
+        if (!ctx) return false;
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(video, 0, 0, w, h);
+        for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
+          if (ctx.getImageData(x, y, 1, 1).data[3] > 8) return false;
+        }
+        const hx = Math.min(w - 1, Math.round(w * 68 / 140));
+        const hy = Math.min(h - 1, Math.round(h * 38 / 152));
+        return ctx.getImageData(hx, hy, 1, 1).data[3] > 16;
+      } catch (e) { return false; }
+    };
+
+    const video = document.createElement('video');
+    const canWebm = !!(video.canPlayType && (video.canPlayType('video/webm; codecs="vp9"') || video.canPlayType('video/webm')));
+    if (!canWebm) { playWebp(); return; }
+
+    video.muted = true; video.defaultMuted = true; video.playsInline = true; video.preload = 'auto';
+    video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+    video.style.cssText = 'position:fixed;left:-9999px;width:140px;height:152px;opacity:0;pointer-events:none;background:transparent';
+    document.body.appendChild(video);
+    let settled = false;
+    const failToWebp = () => {
+      if (settled) return;
+      settled = true;
+      try { video.removeAttribute('src'); video.load(); } catch (e) {}
+      if (video.parentNode) video.parentNode.removeChild(video);
+      playWebp();
+    };
+    const useVideo = () => {
+      if (settled) return;
+      if (!alphaOk(video)) { failToWebp(); return; }
+      const go = () => {
+        if (settled) return;
+        settled = true;
+        video.style.cssText = '';
+        mountFO(video);
+        const done = () => { video.removeEventListener('ended', done); clearSlot(); };
+        video.addEventListener('ended', done);
+        hideAfter(2800);
+        const p = video.play();
+        if (p && p.catch) p.catch(failToWebp);
+        mark();
+      };
+      if (video.currentTime > 0.05) {
+        const onZero = () => { video.removeEventListener('seeked', onZero); go(); };
+        video.addEventListener('seeked', onZero);
+        try { video.currentTime = 0; } catch (e) { go(); }
+      } else go();
+    };
+    video.addEventListener('error', failToWebp);
+    video.addEventListener('loadeddata', () => {
+      const onSeek = () => { video.removeEventListener('seeked', onSeek); useVideo(); };
+      video.addEventListener('seeked', onSeek);
+      try { video.currentTime = 0.8; } catch (e) { failToWebp(); }
+    }, { once: true });
+    video.src = WEBM;
+    setTimeout(() => { if (!settled) failToWebp(); }, 1800);
+    });
   }
   async function fadeOut(ms, fadeCat) {
     startFire();
