@@ -10,7 +10,7 @@
 <meta property="og:description" content="Photo and Video, Drone Stuff, and Social Media.">
 <meta property="og:image" content="https://nikitaaaaaaaa8.github.io/nikitaworkshop.com/assets/og-1200x630.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="preload" as="image" href="assets/video/closed-loop.webp" type="image/webp">
+<link rel="preload" as="image" href="assets/video/closed-loop.webp?v=baked1" type="image/webp">
 <link rel="preload" as="image" href="assets/video/poster-closed.webp" type="image/webp">
 <style>
 :root{
@@ -37,11 +37,12 @@ a,button{touch-action:manipulation}
 @supports (height:100dvh){.scene{width:max(100vw,177.7778dvh)}}
 .scene>picture{display:block;width:100%;height:100%}
 .scene-img{width:100%;height:100%;object-fit:fill}
-/* stove-fire loop: a small 3x-upscaled crop (x832-1264, y448-720 of the 1280x720 room) placed by %, feathered into the still */
+/* stove-fire loop: a small 3x-upscaled crop (x832-1264, y448-720 of the 1280x720 room) placed by %, feathered into the still.
+   Left feather starts past the baked cat (room x≈970, 32% of the plate) so the plate's empty floor doesn't cover him. */
 .fire{position:absolute;left:65%;top:62.2222%;width:33.75%;height:37.7778%;object-fit:fill;pointer-events:none;opacity:0;
   transition:opacity .9s ease;will-change:opacity;transform:translateZ(0);
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(to right,transparent 0,transparent 32%,#000 44%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,transparent 32%,#000 44%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);mask-composite:intersect}
 .fire.on{opacity:1}
 .brand{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:18px;font-weight:700;letter-spacing:.04em;
   font-size:13px;color:#fff7ea;text-shadow:0 1px 6px rgba(70,35,8,.55);pointer-events:none}
@@ -98,11 +99,12 @@ a,button{touch-action:manipulation}
 #cat.settled .z2{animation-delay:1.8s}
 #cat.settled .z3{animation-delay:3.6s}
 @keyframes zdrift{0%{opacity:0;transform:translate(0,3px)}22%{opacity:.9}100%{opacity:0;transform:translate(8px,-17px)}}
-/* cat overlay is a sticker on #vPush: same box/scale, clipped by the door jamb */
-#catFly{position:fixed;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%;
-  z-index:6;opacity:0;pointer-events:none;overflow:visible}
-#catFly .cat-breathe{animation:none}
-#catFly .z{display:none}
+/* loaf + rug are baked into the room still and the push-in; the live SVG keeps
+   only zzz (and a peek eye) so they don't double up on the raster. Hidden until
+   the room is ready so they fade in after the dissolve, with the mouse hole. */
+#cat > ellipse,
+#cat #rug,
+#cat .cat-breathe > :not(.eye-open){opacity:0}
 #room:not(.ready) #cat{visibility:hidden}
 
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size */
@@ -166,7 +168,7 @@ a,button{touch-action:manipulation}
   opacity:0;pointer-events:none;will-change:transform,opacity;object-fit:fill}
 #vPush.on{opacity:1}
 /* phones decode a 960x540 push-in; keep the element the same aspect so scale math stays exact */
-@media (max-width:900px), (pointer:coarse){#vPush,#catFly{width:960px;height:540px;margin:-270px 0 0 -480px}}
+@media (max-width:900px), (pointer:coarse){#vPush{width:960px;height:540px;margin:-270px 0 0 -480px}}
 .call{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.14em;
   text-transform:uppercase;color:#a47a4e;opacity:0;pointer-events:none}
 #intro.ready .call{animation:callin .9s ease .3s forwards}
@@ -192,7 +194,7 @@ a,button{touch-action:manipulation}
 .back-link:hover,.back-link:focus-visible{background:rgba(197,138,78,.16);outline:none}
 .art{width:min(220px,58%);aspect-ratio:var(--ar);margin:18px 0 6px;border-radius:22px;background-repeat:no-repeat;
   background-size:var(--bs);background-position:var(--bp);box-shadow:0 12px 30px rgba(90,50,12,.25),inset 0 0 0 3px rgba(255,236,200,.55)}
-.panel.show .art{background-image:url(assets/room-1280.webp);background-image:image-set(url(assets/room-1280.avif) type('image/avif'),url(assets/room-1280.webp) type('image/webp'))}
+.panel.show .art{background-image:url(assets/room-1280.webp?v=baked1);background-image:image-set(url(assets/room-1280.avif?v=baked1) type('image/avif'),url(assets/room-1280.webp?v=baked1) type('image/webp'))}
 .panel h1{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:18px 0 10px;letter-spacing:-.01em;outline:none}
 .panel p.lead{font-size:clamp(17px,4.6vw,20px);line-height:1.45;margin:0 0 18px;color:#5b3a1c}
 .note{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood-dark);background:var(--cream-2);
@@ -215,7 +217,6 @@ a,button{touch-action:manipulation}
   .cat-breathe,#cat.settled .cat-breathe{animation:none}
   #cat .z,#cat.settled .z{animation:none;opacity:.8}
   .slider.nudge .chev{animation:none}
-  #catFly{display:none!important}
 }
 noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--font)}
 </style>
@@ -228,11 +229,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <div class="scroll" id="scroller">
     <div class="scene" id="scene">
       <picture>
-        <source type="image/avif" media="(max-width:700px)" srcset="assets/room-1280.avif 1280w, assets/room-2560.avif 2560w" sizes="900px">
-        <source type="image/webp" media="(max-width:700px)" srcset="assets/room-1280.webp 1280w, assets/room-2560.webp 2560w" sizes="900px">
-        <source type="image/avif" srcset="assets/room-1280.avif 1280w, assets/room-2560.avif 2560w, assets/room-3840.avif 3840w" sizes="(orientation:portrait) calc(72dvh*1.7778), max(100vw,177.7778dvh)">
-        <source type="image/webp" srcset="assets/room-1280.webp 1280w, assets/room-2560.webp 2560w, assets/room-3840.webp 3840w" sizes="(orientation:portrait) calc(72dvh*1.7778), max(100vw,177.7778dvh)">
-        <img class="scene-img" id="roomImg" src="assets/room-1280.webp" width="1280" height="720" decoding="async"
+        <source type="image/avif" media="(max-width:700px)" srcset="assets/room-1280.avif?v=baked1 1280w, assets/room-2560.avif?v=baked1 2560w" sizes="900px">
+        <source type="image/webp" media="(max-width:700px)" srcset="assets/room-1280.webp?v=baked1 1280w, assets/room-2560.webp?v=baked1 2560w" sizes="900px">
+        <source type="image/avif" srcset="assets/room-1280.avif?v=baked1 1280w, assets/room-2560.avif?v=baked1 2560w, assets/room-3840.avif?v=baked1 3840w" sizes="(orientation:portrait) calc(72dvh*1.7778), max(100vw,177.7778dvh)">
+        <source type="image/webp" srcset="assets/room-1280.webp?v=baked1 1280w, assets/room-2560.webp?v=baked1 2560w, assets/room-3840.webp?v=baked1 3840w" sizes="(orientation:portrait) calc(72dvh*1.7778), max(100vw,177.7778dvh)">
+        <img class="scene-img" id="roomImg" src="assets/room-1280.webp?v=baked1" width="1280" height="720" decoding="async"
              alt="Inside the Nikita Workshop: a wooden room with a camera on a tripod, a desk with a lamp and a video-editing monitor, a pegboard with a drone controller and headphones, a pencil, a drone on a shelf and a wood stove.">
       </picture>
       <!-- cx, cy, w, h are in image units on a 1024x576 grid -->
@@ -361,7 +362,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <div id="wbg"></div>
   <button class="skip" id="skip" type="button">Skip</button>
   <button class="house" id="house" type="button" aria-label="Open the workshop door">
-    <img id="posterClosed" src="assets/video/closed-loop.webp" width="1024" height="1024" fetchpriority="high" decoding="async"
+    <img id="posterClosed" src="assets/video/closed-loop.webp?v=baked1" width="1024" height="1024" fetchpriority="high" decoding="async"
          alt="Nikita Workshop logo: a small wooden workshop with a closed barn door, a lit window and smoke drifting from the chimney">
     <img id="posterOpen" src="assets/video/poster-open.webp" width="1024" height="1024" alt="" decoding="async">
     <video id="vClosed" class="on" muted autoplay loop playsinline webkit-playsinline preload="auto" poster="assets/video/poster-closed.webp" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
@@ -373,7 +374,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       v.muted=true; v.defaultMuted=true; v.playsInline=true; v.autoplay=true; v.loop=true;
       v.setAttribute('muted',''); v.setAttribute('autoplay',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
       var mobile=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-      v.src='assets/video/closed-loop'+(mobile?'-mobile':'')+'.mp4';
+      v.src='assets/video/closed-loop'+(mobile?'-mobile':'')+'.mp4?v=baked1';
       v.__att=true; v.__want=true;
       var play=function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); };
       play();
@@ -386,7 +387,6 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <video id="vPush" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
   <div class="call" aria-hidden="true">Tap the door</div>
 </div>
-<svg id="catFly" viewBox="0 0 1024 576" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
 
 <!-- SECTIONS (placeholder pages) -->
 <div id="panels"></div>
@@ -563,60 +563,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }, 15000 + Math.random() * 25000);
   }
 
-  /* ---- cat entrance: the cat (rug too) is not in the push-in footage, so a #catFly
-     overlay is pinned to his final room position and copies #vPush's transform
-     every frame — a sticker on the clip, no fade, scale or independent travel.
-     A clip follows the right-hand door jamb (tracked in 1024-space) so the wall
-     opening reveals him; he is not faded in and does not rise from below.
-     zzz and breathe start after he has settled. Door, push, smoke, fire and
-     slider timing are untouched. ---- */
-  const catFly = $('#catFly');
-  // left edge of the right-hand jamb, 1024-space, from the push-in frames
-  const CAT_CLIP = [
-    [0, 400],
-    [.36, 608],
-    [.40, 630],
-    [.45, 662],
-    [.50, 677],
-    [.55, 708],
-    [.60, 760],
-    [.63, 800],
-    [.66, 844],
-    [.70, 908],
-    [.74, 960],
-    [.78, 1008],
-    [.82, 1024]
-  ];
-  function catClipX(p) {
-    const kf = CAT_CLIP;
-    if (p <= kf[0][0]) return kf[0][1];
-    if (p >= kf[kf.length - 1][0]) return 1024;
-    let i = 1;
-    while (i < kf.length && kf[i][0] < p) i++;
-    const a = kf[i - 1], b = kf[i], t = (p - a[0]) / (b[0] - a[0]);
-    return a[1] + (b[1] - a[1]) * t;
-  }
-  function prepareCatFly() {
-    if (!catFly || catFly.__ready || !catEl) return;
-    const clone = catEl.cloneNode(true);
-    clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-    const zzz = clone.querySelector('.zzz'); if (zzz) zzz.remove();
-    catFly.appendChild(clone);
-    catFly.__ready = true;
-  }
-  function placeCat(p) {
-    if (reduce || !catFly || !catFly.__ready) return;
-    const inner = catFly.firstElementChild;
-    if (inner) inner.removeAttribute('transform');
-    catFly.style.transform = vPush.style.transform;
-    catFly.style.opacity = '1';
-    const x = catClipX(p);
-    catFly.style.clipPath = x >= 1024 ? 'none' : `inset(0 ${((1024 - x) / 1024) * 100}% 0 0)`;
-  }
+  /* ---- cat is baked into the push-in and the room still. The live #cat SVG
+     keeps only zzz (and a peek eye) over that raster; they start after settle.
+     Door, push, smoke, fire and slider timing are untouched. ---- */
   function settleCat() {
     if (catEl) catEl.classList.add('settled');
-    if (catFly) catFly.style.opacity = '0';
   }
 
   /* ---- intro: real animation clips ----
@@ -643,7 +594,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   for (const v of [vClosed, vDoor, vPush, vFire]) watch(v);
   dbg(`ua=${ua.replace(/\(.*?\)/, '(…)').slice(0, 90)} mobile=${mobile} apple=${apple} ext=${EXT}${SUF} reduce=${reduce} vw=${innerWidth}x${innerHeight}`);
 
-  function srcOf(name, ext, suf) { return `assets/video/${name}${suf}.${ext}`; }
+  function srcOf(name, ext, suf) { return `assets/video/${name}${suf}.${ext}?v=baked1`; }
   function primeEl(v) {
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', '');
@@ -785,7 +736,6 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       if (!mobile) vPush.style.setProperty('--ea', 1 - f);
     };
     setScale(0);
-    prepareCatFly(); placeCat(0);
     await nearEnd(vDoor, .04 * RATE);
     vPush.playbackRate = PUSH;
     if (!(await playClip(vPush))) throw new Error('push refused');
@@ -795,7 +745,6 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     await new Promise(res => (function t() {
       const p = Math.min(1, vPush.currentTime / (vPush.duration || 3));
       setScale(p);
-      placeCat(p);
       if (p > .72) startFire();
       // dissolve starts before the clip ends, so the camera never hard-stops and then sits
       if (!fading && (vPush.ended || p >= .85)) {
