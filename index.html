@@ -248,6 +248,13 @@ a,button{touch-action:manipulation}
 .panel.show .art{background-image:url(assets/room-2560.webp?v=baked1);background-image:image-set(url(assets/room-2560.avif?v=baked1) type('image/avif') 1x,url(assets/room-2560.webp?v=baked1) type('image/webp') 1x,url(assets/room-3840.avif?v=baked1) type('image/avif') 2x,url(assets/room-3840.webp?v=baked1) type('image/webp') 2x)}
 #sec-contact .art{--ar:1/1!important;background-size:cover!important;background-position:center!important}
 .panel.show#sec-contact .art{background-image:url(assets/tiles/envelope-1x.webp);background-image:image-set(url(assets/tiles/envelope-1x.webp) 1x,url(assets/tiles/envelope-2x.webp) 2x)}
+#sec-contact .contact-form{display:flex;flex-direction:column;gap:14px;margin:0 0 30px;width:100%}
+#sec-contact .contact-form label{display:flex;flex-direction:column;gap:6px;font-family:Nunito,sans-serif;font-weight:700;font-size:15px;line-height:1.3;color:var(--ink)}
+#sec-contact .contact-form input,#sec-contact .contact-form textarea{display:block;width:100%;margin:0;font-family:var(--font);font-weight:400;font-size:16px;line-height:1.5;color:#5b3a1c;background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:14px 18px;-webkit-appearance:none;appearance:none}
+#sec-contact .contact-form textarea{min-height:160px;resize:vertical}
+#sec-contact .contact-form input:focus-visible,#sec-contact .contact-form textarea:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+#sec-contact .contact-form button{font-family:Nunito,sans-serif;font-weight:700;font-size:16px;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--wood-dark);color:#fff7ea;width:fit-content;max-width:100%;cursor:pointer}
+#sec-contact .contact-form button:disabled{opacity:.55;cursor:default}
 .panel h1{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:18px 0 10px;letter-spacing:-.01em;outline:none}
 .panel p.lead{font-size:clamp(17px,4.6vw,20px);line-height:1.45;margin:0 0 18px;color:#5b3a1c}
 .note{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood-dark);background:var(--cream-2);
@@ -480,6 +487,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CONTACT_SEND = '';
 
   /* ---- section content (placeholder copy; Nikita can edit freely) ---- */
   // art = crop box of the room image in 1024x576 units: [x, y, w, h]
@@ -636,13 +644,59 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       ${h1}
       <p class="lead">${esc(s.line)}</p>
       ${s.contact
-        ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">@nikitaworkshop on Instagram</a></div>`
+        ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">@nikitaworkshop on Instagram</a></div>
+      <form class="contact-form" action="#/contact" method="post">
+        <label>Name<input type="text" name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <label>Subject<input type="text" name="subject" autocomplete="off" required></label>
+        <label>Message<textarea name="message" required></textarea></label>
+        <button type="submit">Send</button>
+      </form>`
         : `<span class="note">Placeholder — details coming soon</span>`}`;
     }
     el.innerHTML = `<div class="panel-in">
       ${inner}
 </div>`;
     panels.appendChild(el);
+  }
+
+  const contactForm = $('#sec-contact .contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (contactForm.dataset.busy) return;
+      const btn = contactForm.querySelector('button[type="submit"]');
+      contactForm.dataset.busy = '1';
+      if (btn) btn.disabled = true;
+      let ok = false;
+      try {
+        const fd = new FormData(contactForm);
+        const payload = {
+          name: String(fd.get('name') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
+          subject: String(fd.get('subject') || '').trim(),
+          message: String(fd.get('message') || '').trim()
+        };
+        if (!payload.name || !payload.email || !payload.subject || !payload.message) throw new Error('incomplete');
+        if (!CONTACT_SEND) throw new Error('no-send');
+        const r = await fetch(CONTACT_SEND, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        ok = r.ok;
+      } catch (err) {
+        ok = false;
+      }
+      if (!ok) {
+        delete contactForm.dataset.busy;
+        if (btn) btn.disabled = false;
+        return;
+      }
+      /* Clips are not in. Do not play a fire animation. Do not go to #/room. */
+      delete contactForm.dataset.busy;
+      if (btn) btn.disabled = false;
+    });
   }
 
   const room = $('#room'), intro = $('#intro'), scroller = $("#scroller");
