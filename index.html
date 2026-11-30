@@ -690,13 +690,19 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           message: String(fd.get('message') || '').trim()
         };
         if (!payload.name || !payload.email || !payload.subject || !payload.message) throw new Error('incomplete');
-        if (!CONTACT_SEND) throw new Error('no-send');
-        const r = await fetch(CONTACT_SEND, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        ok = r.ok;
+        if (!contactForm.checkValidity()) throw new Error('invalid');
+        if (!CONTACT_SEND) {
+          /* TEMPORARY fake success (Nikita, Nov 29 2026): no send endpoint exists yet, so a complete valid form
+             counts as sent and nothing is posted anywhere. Replace with a real POST once CONTACT_SEND exists. */
+          ok = true;
+        } else {
+          const r = await fetch(CONTACT_SEND, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          ok = r.ok;
+        }
       } catch (err) {
         ok = false;
       }
@@ -705,7 +711,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         if (btn) btn.disabled = false;
         return;
       }
-      /* sent for real: stove sequence, then #/room (reduced motion goes straight to #/room) */
+      /* success (fake for now, see above): stove sequence, then #/room (reduced motion goes straight to #/room) */
       try { await playSendSequence(); } finally {
         delete contactForm.dataset.busy;
         if (btn) btn.disabled = false;
