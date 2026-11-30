@@ -1206,18 +1206,15 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     requestAnimationFrame(() => { clampTags(); armLabels(); bindMouseHole(); });
   }
 
-  /* v2 clay mouse: play the baked peek once per tab session when the mouse hole is tapped or clicked.
+  /* v2 clay mouse: play the baked peek every time the mouse hole is tapped or clicked (one at a time).
      Prefer the VP9 webm when its alpha actually composites; otherwise the animated webp.
      Never leave a black box on screen. Crumbs and the sill stay painted in front of #mouseSlot. */
-  let mousePeekBound = false, mousePeekStarted = false;
-  function mousePeekPlayed() {
-    try { return sessionStorage.getItem('nw-mouse-v2-tap') === '1'; } catch (e) { return false; }
-  }
+  let mousePeekBound = false, mousePeekStarted = false, mousePeekCount = 0;
   function bindMouseHole() {
     const hole = $('#mouseHole');
     if (!hole || mousePeekBound) return;
     mousePeekBound = true;
-    if (reduce || mousePeekPlayed()) { hole.classList.add('is-played'); return; }
+    if (reduce) { hole.classList.add('is-played'); return; }
     hole.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -1225,18 +1222,20 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     });
   }
   function playMousePeek() {
-    if (reduce || mousePeekStarted || mousePeekPlayed()) return;
+    if (reduce || mousePeekStarted) return;
     mousePeekStarted = true;
+    const playN = mousePeekCount++;
     const slot = $('#mouseSlot'); if (!slot) return;
     const hole = $('#mouseHole') || slot;
     const startWhenVisible = (fn) => { fn(); };
     const WEBP = 'assets/mouse/mouse-peek-v2.webp?v=peekv2';
     const WEBM = 'assets/mouse/mouse-peek-v2.webm?v=peekv2';
     startWhenVisible(() => {
-    const mark = () => { try { sessionStorage.setItem('nw-mouse-v2-tap', '1'); } catch (e) {} hole.classList.add('is-played'); };
+    const mark = () => {};
     let hideTimer = 0;
     const clearSlot = () => { clearTimeout(hideTimer); while (slot.firstChild) slot.removeChild(slot.firstChild); };
-    const hideAfter = (ms) => { clearTimeout(hideTimer); hideTimer = setTimeout(clearSlot, ms); };
+    const finish = () => { clearSlot(); mousePeekStarted = false; };
+    const hideAfter = (ms) => { clearTimeout(hideTimer); hideTimer = setTimeout(finish, ms); };
 
     const mountFO = (el) => {
       const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
@@ -1261,7 +1260,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       img.setAttribute('y', '471');
       img.setAttribute('width', '70');
       img.setAttribute('height', '76');
-      img.setAttribute('href', WEBP);
+      img.setAttribute('href', playN ? WEBP + '&r=' + playN : WEBP);   // fresh URL restarts the animated webp
       img.setAttribute('preserveAspectRatio', 'none');
       img.style.pointerEvents = 'none';
       clearSlot();
@@ -1315,7 +1314,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         settled = true;
         video.style.cssText = '';
         mountFO(video);
-        const done = () => { video.removeEventListener('ended', done); clearSlot(); };
+        const done = () => { video.removeEventListener('ended', done); clearTimeout(hideTimer); finish(); };
         video.addEventListener('ended', done);
         hideAfter(2800);
         const p = video.play();
