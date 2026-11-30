@@ -289,6 +289,11 @@ a,button{touch-action:manipulation}
 #sec-social .more h2{font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:normal;text-transform:none}
 #sec-social .more p{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
 @media (max-width:560px){#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{grid-template-columns:1fr}}
+/* Testimonials button at the bottom right of Social, Photo, Drone and Business solutions only */
+.reviews-link{display:flex;justify-content:flex-end;margin:0}
+.reviews-link a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--wood-dark);color:#fff7ea;text-decoration:none;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;cursor:pointer;max-width:100%;box-shadow:0 1px 3px rgba(90,50,12,.2)}
+.reviews-link .stars5{color:#ffc15a;letter-spacing:2px;font-size:15px;line-height:1}
+.reviews-link a:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
 #sec-drone .faa-badge{display:inline-flex;align-items:center;margin:2px 0 0;padding:8px 16px;border-radius:999px;
   font-size:14px;font-weight:700;line-height:1.2;color:var(--ink);
   background:linear-gradient(180deg,#ffe7a8 0%,#ffc15a 48%,#d4922a 100%);
@@ -635,15 +640,16 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     el.className = 'panel'; el.id = 'sec-' + id; el.setAttribute('aria-labelledby', 'h-' + id);
     const back = `<a class="back-link" href="#/room"><span aria-hidden="true">←</span> Back to the workshop</a>`;
     const h1 = `<h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>`;
+    const reviewsLink = `<div class="reviews-link"><a href="#/testimonials" aria-label="Testimonials, 5 stars"><span class="stars5" aria-hidden="true">★★★★★</span>Testimonials</a></div>`;
     let inner;
     if (s.socialPage) {
-      inner = back + h1 + SOCIAL_PAGE;
+      inner = back + h1 + SOCIAL_PAGE + reviewsLink;
     } else if (s.photoPage) {
-      inner = back + h1 + PHOTO_PAGE;
+      inner = back + h1 + PHOTO_PAGE + reviewsLink;
     } else if (s.dronePage) {
-      inner = back + h1 + DRONE_PAGE;
+      inner = back + h1 + DRONE_PAGE + reviewsLink;
     } else if (s.aiPage) {
-      inner = back + h1 + AI_PAGE;
+      inner = back + h1 + AI_PAGE + reviewsLink;
     } else if (s.testimonialsPage) {
       inner = back + h1 + TESTIMONIALS_PAGE;
     } else if (!s.art) {
