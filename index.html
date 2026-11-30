@@ -288,6 +288,10 @@ a,button{touch-action:manipulation}
 #sec-drone .ground-above figure{margin:0}
 #sec-drone .ground-above img{display:block;width:100%;height:auto;aspect-ratio:3120/1482;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-drone .ground-above+.services{margin-top:26px}
+#sec-photo .photo-video-hero{margin:22px auto 0;max-width:480px}
+#sec-photo .photo-video-hero figure{margin:0}
+#sec-photo .photo-video-hero img{display:block;width:100%;height:auto;aspect-ratio:1694/1488;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
+#sec-photo .photo-video-hero+.services{margin-top:26px}
 #sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #sec-social .services li,#sec-photo .services li,#sec-drone .services li,#sec-ai .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
 #sec-social .services h3,#sec-photo .services h3,#sec-drone .services h3,#sec-ai .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
@@ -557,6 +561,14 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       </ul>
 `;
   const PHOTO_PAGE = `
+      <section class="photo-video-hero" aria-label="A DJ clip being edited on a timeline">
+        <figure>
+          <picture>
+            <source type="image/webp" srcset="assets/photovideo/imac-lime.webp">
+            <img src="assets/photovideo/imac-lime.png" width="1694" height="1488" alt="An iMac showing a DJ clip being edited on a timeline" decoding="async">
+          </picture>
+        </figure>
+      </section>
       <ul class="services">
         <li><h3>Real estate photo</h3><p>Your standard home photos, with Nikita’s touch.</p></li>
         <li><h3>Real estate walkthrough video</h3><p>We’ll shoot a cinematic walkthrough of the highlights of the house.</p></li>
