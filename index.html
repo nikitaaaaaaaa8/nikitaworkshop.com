@@ -284,6 +284,10 @@ a,button{touch-action:manipulation}
 #sec-ai .listing-paper figure{margin:0}
 #sec-ai .listing-paper img{display:block;width:100%;height:auto;aspect-ratio:1464/1854;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-ai .listing-paper+.services{margin-top:26px}
+#sec-drone .ground-above{margin:22px auto 0;max-width:592px}
+#sec-drone .ground-above figure{margin:0}
+#sec-drone .ground-above img{display:block;width:100%;height:auto;aspect-ratio:3120/1482;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
+#sec-drone .ground-above+.services{margin-top:26px}
 #sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #sec-social .services li,#sec-photo .services li,#sec-drone .services li,#sec-ai .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
 #sec-social .services h3,#sec-photo .services h3,#sec-drone .services h3,#sec-ai .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
@@ -566,6 +570,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       </ul>`;
   const DRONE_PAGE = `
       <p class="faa-badge"><img src="assets/img/faa-seal-1x.webp" srcset="assets/img/faa-seal-1x.webp 1x, assets/img/faa-seal-2x.webp 2x, assets/img/faa-seal-3x.webp 3x" width="21" height="22" alt="" decoding="async">FAA Part 107 certified</p>
+      <section class="ground-above" aria-label="The same house from the ground and from above">
+        <figure>
+          <img src="assets/drone/ground-vs-above.webp" width="3120" height="1482" alt="A camera showing a house from the ground next to a drone controller showing the same house from above" decoding="async">
+        </figure>
+      </section>
       <ul class="services">
         <li><h3>Surveying land</h3><p>We’ll map the land and turn the flight into orthomosaics, stockpile measurements, or 3D site models.</p></li>
         <li><h3>Promotional footage</h3><p>Progress footage for trades like landscaping, so you can show the job as it moves.</p></li>
