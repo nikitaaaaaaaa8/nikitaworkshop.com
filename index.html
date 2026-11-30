@@ -280,6 +280,10 @@ a,button{touch-action:manipulation}
 #sec-social .phones figure{margin:0;display:flex;flex-direction:column;align-items:center}
 #sec-social .phones img{display:block;width:100%;height:auto;aspect-ratio:1398/2868;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-social .phones+.services{margin-top:26px}
+#sec-ai .listing-paper{margin:0 auto;max-width:524px}
+#sec-ai .listing-paper figure{margin:0}
+#sec-ai .listing-paper img{display:block;width:100%;height:auto;aspect-ratio:1464/1854;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
+#sec-ai .listing-paper+.services{margin-top:26px}
 #sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #sec-social .services li,#sec-photo .services li,#sec-drone .services li,#sec-ai .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
 #sec-social .services h3,#sec-photo .services h3,#sec-drone .services h3,#sec-ai .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
@@ -573,6 +577,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>FPV flythroughs</h3><p>Business promo. Coming soon.</p></li>
       </ul>`;
   const AI_PAGE = `
+      <section class="listing-paper" aria-label="Sample Google listing printed on paper">
+        <figure>
+          <img src="assets/business/mylandscaper-listing-paper.webp" width="1464" height="1854" alt="Sample Google listing printed on paper for MyLandscaper" decoding="async">
+        </figure>
+      </section>
       <ul class="services">
         <li><h3>AI integration</h3><p>We simplify your systems and take the most mundane tasks off your plate.</p></li>
         <li><h3>Business listings</h3><p>Google, Apple Maps, Yelp, and the right account in the right places.</p></li>
