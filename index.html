@@ -329,6 +329,13 @@ a,button{touch-action:manipulation}
 #sec-testimonials .proof-col img{display:block;width:100%;height:auto;border-radius:14px;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18));background:#fff8ec}
 #sec-testimonials .proof-col .proof-video{filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-testimonials .proof-col .proof-video iframe{display:block;width:100%;aspect-ratio:9/16;height:auto;border:0;border-radius:14px;background:#111}
+#sec-testimonials .proof-col .proof-yt iframe,#sec-testimonials .proof-col .proof-yt .proof-yt-facade{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111}
+#sec-testimonials .proof-col .proof-yt .proof-yt-facade{position:relative;padding:0;cursor:pointer;overflow:hidden}
+#sec-testimonials .proof-col .proof-yt .proof-yt-facade img{width:100%;height:100%;object-fit:cover;border-radius:0;filter:none;background:#111}
+#sec-testimonials .proof-col .proof-yt .proof-yt-facade::before{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(0,0,0,.55);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#sec-testimonials .proof-col .proof-yt .proof-yt-facade::after{content:"";position:absolute;left:50%;top:50%;margin:-10px 0 0 -6px;border-style:solid;border-width:10px 0 10px 18px;border-color:transparent transparent transparent #fff}
+#sec-testimonials .proof-col .proof-yt .proof-yt-facade:hover::before,#sec-testimonials .proof-col .proof-yt .proof-yt-facade:focus-visible::before{background:rgba(0,0,0,.75)}
+#sec-testimonials .proof-col .proof-yt .proof-yt-facade:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
 #sec-testimonials .proof-col-left figure:nth-child(odd){transform:rotate(-1.4deg)}
 #sec-testimonials .proof-col-left figure:nth-child(even){transform:rotate(1.5deg)}
 #sec-testimonials .proof-col-right figure:nth-child(odd){transform:rotate(1.3deg)}
@@ -694,13 +701,17 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 </ul>
 <div class="proof-col proof-col-left">
 <figure class="proof-video"><iframe src="https://www.tiktok.com/player/v1/7149605628242038058" title="TikTok video from The Vault 215" width="325" height="578" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></figure>
+<figure class="proof-video proof-yt"><button type="button" class="proof-yt-facade" data-yt="0SwdonVxKZM" data-title="GTA Loading Screen - Don 🕹️" aria-label="Play GTA Loading Screen - Don 🕹️"><img src="https://i.ytimg.com/vi/0SwdonVxKZM/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></button></figure>
 <figure><img src="assets/proof/x-analytics-3m.webp" width="520" height="920" alt="X analytics account overview for the last 3 months, 2 million impressions" loading="lazy" decoding="async"></figure>
+<figure class="proof-video proof-yt"><button type="button" class="proof-yt-facade" data-yt="7WCn-29EnFM" data-title="Happy Birthday Baker!" aria-label="Play Happy Birthday Baker!"><img src="https://i.ytimg.com/vi/7WCn-29EnFM/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></button></figure>
 <figure><img src="assets/proof/vault215-tiktok.webp" width="520" height="454" alt="TikTok grid for The Vault 215, including a video with 2.1 million views" loading="lazy" decoding="async"></figure>
 <figure><img src="assets/proof/faceclockgallery-ig.webp" width="520" height="357" alt="Instagram profile for faceclockgallery, 7,394 followers" loading="lazy" decoding="async"></figure>
 </div>
 <div class="proof-col proof-col-right">
 <figure><img src="assets/proof/ig-reel-insights.webp" width="520" height="827" alt="Instagram reel insights showing 14,584 views" loading="lazy" decoding="async"></figure>
+<figure class="proof-video proof-yt"><button type="button" class="proof-yt-facade" data-yt="zJrRD6zzuQI" data-title="Thank You Kathy &amp; Peter | From Above 👻" aria-label="Play Thank You Kathy &amp; Peter | From Above 👻"><img src="https://i.ytimg.com/vi/zJrRD6zzuQI/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></button></figure>
 <figure><img src="assets/proof/x-analytics-7d.webp" width="520" height="735" alt="X analytics for Nikita, last 7 days, 125,000 impressions" loading="lazy" decoding="async"></figure>
+<figure class="proof-video proof-yt"><button type="button" class="proof-yt-facade" data-yt="ZfWS7w7dREY" data-title="Elijah Taylor | Live at The Barbary (Full Set)" aria-label="Play Elijah Taylor | Live at The Barbary (Full Set)"><img src="https://i.ytimg.com/vi/ZfWS7w7dREY/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></button></figure>
 <figure><img src="assets/proof/vault215-ig.webp" width="520" height="435" alt="Instagram profile for vault215, 7,683 followers" loading="lazy" decoding="async"></figure>
 <figure><img src="assets/proof/tylerbwagner-ig.webp" width="520" height="393" alt="Instagram profile for tylerbwagner, 464,000 followers" loading="lazy" decoding="async"></figure>
 <figure><img src="assets/proof/bridgewater-google.webp" width="520" height="275" alt="Google review summary for Bridgewater Veterinary Hospital, 4.8 stars from 338 reviews" loading="lazy" decoding="async"></figure>
@@ -1509,6 +1520,20 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   })();
 
   route();   // a deep link such as #/photo skips the intro
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.proof-yt-facade');
+    if (!btn) return;
+    const id = btn.getAttribute('data-yt');
+    if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
+    iframe.title = btn.getAttribute('data-title') || 'YouTube video';
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    btn.replaceWith(iframe);
+  });
 })();
 </script>
 </body>
