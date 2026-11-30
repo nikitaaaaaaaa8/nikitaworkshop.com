@@ -48,6 +48,16 @@ a,button{touch-action:manipulation}
   -webkit-mask-image:linear-gradient(to right,transparent 0,transparent 32%,#000 44%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);
   -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,transparent 32%,#000 44%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 14%,#000 100%);mask-composite:intersect}
 .fire.on{opacity:1}
+/* Contact send: stove door opens, envelope burns, door closes. Same box as .fire, PNG mask (not the fire gradient). */
+.send-stove{position:absolute;left:65%;top:62.2222%;width:33.75%;height:37.7778%;object-fit:fill;pointer-events:none;opacity:0;
+  transform:translateZ(0);
+  -webkit-mask-image:url(assets/img/send-stove-mask.png);mask-image:url(assets/img/send-stove-mask.png);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+@media (max-width:900px),(pointer:coarse){.send-stove{-webkit-mask-image:url(assets/img/send-stove-mask-mobile.png);mask-image:url(assets/img/send-stove-mask-mobile.png)}}
+.send-stove.on{opacity:1}
+.send-stove.out{transition:opacity .15s linear;opacity:0}
+#room.sending .hs{pointer-events:none}
+#room.sending .hs .tag{opacity:0!important}
 .brand{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:18px;font-weight:700;letter-spacing:.04em;
   font-size:13px;color:#fff7ea;text-shadow:0 1px 6px rgba(70,35,8,.55);pointer-events:none}
 .hint{position:absolute;z-index:3;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;margin:0;
@@ -327,6 +337,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       </picture>
       <!-- cx, cy, w, h are in image units on a 1024x576 grid -->
       <video class="fire" id="vFire" muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+      <video class="send-stove" id="vSend" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
       <svg class="deco" viewBox="0 0 1024 576" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
           <filter id="decoBlur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
@@ -694,14 +705,16 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         if (btn) btn.disabled = false;
         return;
       }
-      /* Clips are not in. Do not play a fire animation. Do not go to #/room. */
-      delete contactForm.dataset.busy;
-      if (btn) btn.disabled = false;
+      /* sent for real: stove sequence, then #/room (reduced motion goes straight to #/room) */
+      try { await playSendSequence(); } finally {
+        delete contactForm.dataset.busy;
+        if (btn) btn.disabled = false;
+      }
     });
   }
 
   const room = $('#room'), intro = $('#intro'), scroller = $("#scroller");
-  let introDone = false, opened = false, timer = 0, current = null, lastHs = null;
+  let introDone = false, opened = false, timer = 0, current = null, lastHs = null, sending = false;
 
   /* ---- router: #/photo opens a section, anything else = room ---- */
   function route() {
@@ -715,6 +728,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     if (next) {
       const p = $('#sec-' + next);
       p.scrollTop = 0; p.classList.add('show');
+      if (next === 'contact') prepSend();
       room.inert = true; room.classList.add('interacted');
       clearTimeout(labelTimer);
       if (labelsShown) { labelsShown = false; room.classList.remove('labels-on'); }
@@ -726,7 +740,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }
   }
   addEventListener('hashchange', route);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && current) location.hash = '#/room'; });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !sending) location.hash = '#/room'; });
   room.addEventListener('click', e => { const a = e.target.closest('.hs'); if (a) lastHs = a; });
   room.addEventListener('pointerdown', () => room.classList.add('interacted'), { once: true });
   /* tap glow: light every hotspot of the touched section on pointerdown, hold ~450ms after release */
@@ -1056,6 +1070,84 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       vFire.addEventListener('loadeddata', showFireFirstFrame, { once: true });
       dbg('fire play() refused: first frame, will retry');
     } catch (e) { console.info('fire loop unavailable'); }
+  }
+
+  /* ---- Contact send sequence (Creative's send-stove clip + CSS pull back of the live room) ----
+     Runs ONLY after the Contact POST succeeded. Not a reverse of the barn door push-in. */
+  const vSend = $('#vSend');
+  const sendIsWebm = () => (vSend.getAttribute('src') || '').split('?')[0].endsWith('.webm');
+  function prepSend() {                                      // preload the clip while Contact is open
+    if (reduce || vSend.getAttribute('src')) return;
+    primeEl(vSend);
+    vSend.addEventListener('error', () => {                  // webm refused: fall back to mp4 once
+      if (vSend.readyState < 2 && sendIsWebm()) { vSend.src = srcOf('send-stove', 'mp4', SUF); vSend.load(); }
+    });
+    vSend.src = srcOf('send-stove', EXT, SUF); vSend.load();
+  }
+  function sendReady() {
+    prepSend();
+    if (vSend.readyState >= 2) return Promise.resolve(true);
+    if (vSend.error && !sendIsWebm()) return Promise.resolve(false);
+    return new Promise(res => {
+      let done = false;
+      const fin = ok => { if (!done) { done = true; res(ok); } };
+      vSend.addEventListener('loadeddata', () => fin(true), { once: true });
+      vSend.addEventListener('error', () => setTimeout(() => { if (!sendIsWebm()) fin(vSend.readyState >= 2); }, 0));
+      setTimeout(() => fin(vSend.readyState >= 2), 6000);
+    });
+  }
+  async function playSendSequence() {
+    if (sending) return;
+    if (reduce) { location.hash = '#/room'; return; }        // reduced motion: still sent, skip clip and zoom
+    sending = true;
+    const scroll = $('#room .scroll'), panel = $('#sec-contact');
+    // The camera move is applied to .scene inside #room .scroll (not to .scroll itself): in portrait .scroll is the
+    // pan scroller and clips to its own box, so scaling it could not reach a stove that is off screen at the current pan.
+    const clear = () => { sceneEl.style.transform = ''; sceneEl.style.transformOrigin = ''; };
+    const bail = () => {                                     // no half state: live room, #/room
+      clear(); vSend.classList.remove('on', 'out'); try { vSend.pause(); } catch (e) {}
+      room.classList.remove('sending'); sending = false; location.hash = '#/room';
+    };
+    try {
+      room.classList.add('sending');
+      if (!(await sendReady())) return bail();
+      // 1) close-up rect in .scroll viewport coords (scene x .635 y .6333 w .3472 h .3472, grown to viewport aspect, clamped)
+      const vw = scroll.clientWidth, vh = scroll.clientHeight, sr = scroll.getBoundingClientRect(), r = sceneEl.getBoundingClientRect();
+      const sx = r.left - sr.left, sy = r.top - sr.top, sw = r.width, sh = r.height;
+      const base = getComputedStyle(sceneEl).transform, M = new DOMMatrix(base === 'none' ? undefined : base);
+      const lx = sx - M.e, ly = sy - M.f, keep = base === 'none' ? '' : ' ' + base;   // untransformed scene box (desktop: translate(-50%,-50%))
+      let fx = sx + .635 * sw, fy = sy + .6333 * sh, fw = .3472 * sw, fh = .3472 * sh;
+      const a = vw / vh;
+      if (fw / fh < a) { const n = fh * a; fx -= (n - fw) / 2; fw = n; } else { const n = fw / a; fy -= (n - fh) / 2; fh = n; }
+      fx = fw <= sw ? Math.min(Math.max(fx, sx), sx + sw - fw) : sx + (sw - fw) / 2;
+      fy = fh <= sh ? Math.min(Math.max(fy, sy), sy + sh - fh) : sy + (sh - fh) / 2;
+      // visible rect (x, y, w) in .scroll viewport coords fills the viewport; (0, 0, vw) = transform none = the current pan
+      const set = (x, y, w) => { const S = vw / w;
+        sceneEl.style.transform = `translate(${(S - 1) * lx - S * x}px,${(S - 1) * ly - S * y}px) scale(${S})${keep}`; };
+      sceneEl.style.transformOrigin = '0 0'; set(fx, fy, fw);  // before the panel finishes fading
+      // 2) hide the Contact panel without routing (hash stays #/contact until the end)
+      if (panel) panel.classList.remove('show');
+      await sleep(350);
+      // 3) restart fire-loop and the clip together (clip frames 0-4 and 57-59 == fire-loop frames of the same index)
+      vFire.currentTime = 0; vSend.currentTime = 0;
+      vSend.classList.remove('out'); vSend.classList.add('on');
+      const [, sendOk] = await Promise.all([tryPlay(vFire), tryPlay(vSend)]);
+      if (!sendOk) return bail();
+      vFire.classList.add('on');
+      await framePresented(vSend);
+      const t0 = performance.now(), Z0 = 1900, Z1 = 3500;
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      vSend.addEventListener('ended', () => { vSend.classList.add('out'); setTimeout(() => vSend.classList.remove('on', 'out'), 160); }, { once: true });
+      // 4) pull back: visible rect from the close-up to the full viewport (transform none = the current pan)
+      await new Promise(done => (function tick() {
+        const t = performance.now() - t0, p = ease(Math.min(1, Math.max(0, (t - Z0) / (Z1 - Z0))));
+        set(fx * (1 - p), fy * (1 - p), fw + (vw - fw) * p);
+        t < Z1 ? requestAnimationFrame(tick) : done();
+      })());
+      clear();
+      room.classList.remove('sending'); sending = false;
+      location.hash = '#/room';
+    } catch (e) { bail(); }
   }
 
   function finishIntro() {
