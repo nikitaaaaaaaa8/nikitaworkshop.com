@@ -279,24 +279,16 @@ a,button{touch-action:manipulation}
 #sec-social .phones .pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2.4vw,16px);align-items:end}
 #sec-social .phones figure{margin:0;display:flex;flex-direction:column;align-items:center}
 #sec-social .phones img{display:block;width:100%;height:auto;aspect-ratio:1398/2868;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
-#sec-social .phones+.reviews-link{max-width:524px;margin:8px auto 0}
-#sec-social .reviews-link+.services{margin-top:16px}
 #sec-ai .listing-paper{margin:0 auto;max-width:524px}
 #sec-ai .listing-paper figure{margin:0}
 #sec-ai .listing-paper img{display:block;width:100%;height:auto;aspect-ratio:1464/1854;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
-#sec-ai .listing-paper+.reviews-link{max-width:524px;margin:8px auto 0}
-#sec-ai .reviews-link+.services{margin-top:16px}
 #sec-drone .ground-above{margin:22px auto 0;max-width:592px}
 #sec-drone .ground-above figure{margin:0}
 #sec-drone .ground-above img{display:block;width:100%;height:auto;aspect-ratio:3120/1482;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
-#sec-drone .ground-above+.reviews-link{max-width:592px;margin:8px auto 0}
-#sec-drone .reviews-link+.services{margin-top:16px}
 #sec-photo .photo-video-hero{margin:22px auto 0;max-width:480px}
 #sec-photo .photo-video-hero figure{margin:0}
 #sec-photo .photo-video-hero img{display:block;width:100%;height:auto;aspect-ratio:1694/1488;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
-#sec-photo .photo-video-hero+.reviews-link{max-width:480px;margin:8px auto 0}
-#sec-photo .reviews-link+.services{margin-top:16px}
-#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:26px 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:16px 0 24px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #sec-social .services li,#sec-photo .services li,#sec-drone .services li,#sec-ai .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
 #sec-social .services h3,#sec-photo .services h3,#sec-drone .services h3,#sec-ai .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
 #sec-social .services li.wide,#sec-photo .services li.wide,#sec-drone .services li.wide,#sec-ai .services li.wide{grid-column:1/-1}
@@ -305,11 +297,16 @@ a,button{touch-action:manipulation}
 #sec-social .more h2{font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--ink);letter-spacing:normal;text-transform:none}
 #sec-social .more p{margin:0;font-size:16px;line-height:1.5;color:#5b3a1c}
 @media (max-width:560px){#sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{grid-template-columns:1fr}}
-/* Testimonials button under the hero image, right-aligned, on Social, Photo, Drone and Business solutions only */
-.reviews-link{display:flex;justify-content:flex-end;margin:0}
-.reviews-link a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--wood-dark);color:#fff7ea;text-decoration:none;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;cursor:pointer;max-width:100%;box-shadow:0 1px 3px rgba(90,50,12,.2)}
-.reviews-link .stars5{color:#ffc15a;letter-spacing:2px;font-size:15px;line-height:1}
-.reviews-link a:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+/* Primary results CTA above the services cards; secondary client CTA after the last card */
+.results-link,.client-link{display:flex;justify-content:center;margin:0}
+.results-link{margin:24px 0 0}
+.client-link{margin:0 0 8px}
+.results-link a,.client-link a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;text-decoration:none;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;cursor:pointer;max-width:100%;box-sizing:border-box}
+.results-link a{background:var(--wood-dark);color:#fff7ea;box-shadow:0 1px 3px rgba(90,50,12,.2)}
+.client-link a{background:transparent;color:var(--wood-dark);border:1.5px solid rgba(122,74,36,.35)}
+.results-link a:hover{background:#3a220d}
+.client-link a:hover{background:rgba(197,138,78,.16)}
+.results-link a:focus-visible,.client-link a:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
 #sec-drone .faa-badge{display:inline-flex;align-items:center;margin:2px 0 0;padding:8px 16px;border-radius:999px;
   font-size:14px;font-weight:700;line-height:1.2;color:var(--ink);
   background:linear-gradient(180deg,#ffe7a8 0%,#ffc15a 48%,#d4922a 100%);
@@ -563,7 +560,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   const ALIAS = { video: 'photo', marketing: 'social', computer: 'social' };
   const esc = s => s.replace(/&/g, '&amp;');
 
-  const reviewsLink = `<div class="reviews-link"><a href="#/testimonials" aria-label="Testimonials, 5 stars"><span class="stars5" aria-hidden="true">★★★★★</span>Testimonials</a></div>`;
+  const resultsLink = `<div class="results-link"><a href="#/testimonials">See our results</a></div>`;
+  const clientLink = `<div class="client-link"><a href="#/testimonials">Client testimonials</a></div>`;
   const SOCIAL_PAGE = `
       <p class="lead">Same business, different social media guy</p>
       <section class="phones" aria-label="Sample Instagram profile, before and after">
@@ -576,7 +574,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           </figure>
         </div>
       </section>
-      ${reviewsLink}
+      ${resultsLink}
       <ul class="services">
         <li><h3>Profile reset</h3><p>We’ll refresh what people see first: profile picture, bio, and story highlights. Phone, website, and address go on the profile, plus your schedule if there’s room. We’ll connect it to your Facebook page.</p></li>
         <li><h3>Short form video</h3><p>We shoot, edit, and post. It’s your business. We just make sure it shows.</p></li>
@@ -592,6 +590,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>Interact with followers</h3><p>We’ll reply to new messages and comments on all platforms.</p></li>
         <li class="wide"><h3>Custom</h3><p>Don’t see it here? Every business is a little different. We can help you grow, or just take something off your plate.</p></li>
       </ul>
+      ${clientLink}
 `;
   const PHOTO_PAGE = `
       <section class="photo-video-hero" aria-label="A DJ clip being edited on a timeline">
@@ -602,7 +601,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           </picture>
         </figure>
       </section>
-      ${reviewsLink}
+      ${resultsLink}
       <ul class="services">
         <li><h3>Real estate photo</h3><p>Your standard home photos, with Nikita’s touch.</p></li>
         <li><h3>Real estate walkthrough video</h3><p>We’ll shoot a cinematic walkthrough of the highlights of the house.</p></li>
@@ -613,7 +612,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>Events</h3><p>Parties, club nights, and the ones that come up last minute.</p></li>
         <li><h3>Music videos</h3><p>Want a video for your song? We shoot it and edit it.</p></li>
         <li class="wide"><h3>Editing</h3><p>Already have the footage? Send it over and we’ll edit it, podcast clips too.</p></li>
-      </ul>`;
+      </ul>
+      ${clientLink}`;
   const DRONE_PAGE = `
       <p class="faa-badge"><img src="assets/img/faa-seal-1x.webp" srcset="assets/img/faa-seal-1x.webp 1x, assets/img/faa-seal-2x.webp 2x, assets/img/faa-seal-3x.webp 3x" width="21" height="22" alt="" decoding="async">FAA Part 107 certified</p>
       <section class="ground-above" aria-label="The same house from the ground and from above">
@@ -621,7 +621,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           <img src="assets/drone/ground-vs-above.webp" width="3120" height="1482" alt="A camera showing a house from the ground next to a drone controller showing the same house from above" decoding="async">
         </figure>
       </section>
-      ${reviewsLink}
+      ${resultsLink}
       <ul class="services">
         <li><h3>Surveying land</h3><p>We’ll map the land and turn the flight into orthomosaics, stockpile measurements, or 3D site models.</p></li>
         <li><h3>Promotional footage</h3><p>Progress footage for trades like landscaping, so you can show the job as it moves.</p></li>
@@ -631,14 +631,15 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>Visual observer</h3><p>Need a VO? We can send one person, or a team of FAA Part 107 certified pilots.</p></li>
         <li><h3>Real estate</h3><p>Commercial or residential. We’ll capture the whole property from above.</p></li>
         <li><h3>FPV flythroughs</h3><p>Business promo. Coming soon.</p></li>
-      </ul>`;
+      </ul>
+      ${clientLink}`;
   const AI_PAGE = `
       <section class="listing-paper" aria-label="Sample Google listing printed on paper">
         <figure>
           <img src="assets/business/mylandscaper-listing-paper.webp" width="1464" height="1854" alt="Sample Google listing printed on paper for MyLandscaper" decoding="async">
         </figure>
       </section>
-      ${reviewsLink}
+      ${resultsLink}
       <ul class="services">
         <li><h3>AI integration</h3><p>We simplify your systems and take the most mundane tasks off your plate.</p></li>
         <li><h3>Business listings</h3><p>Google, Apple Maps, Yelp, and the right account in the right places.</p></li>
@@ -648,7 +649,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         <li><h3>Effortless migration</h3><p>Upgrade from a legacy system with as little downtime as possible, and without losing your data.</p></li>
         <li><h3>SEO and AI search</h3><p>We work on how people find you on Google and in AI search.</p></li>
         <li><h3>Paid media</h3><p>We help write articles and editorials on your business.</p></li>
-      </ul>`;
+      </ul>
+      ${clientLink}`;
 
   const TESTIMONIALS_PAGE = `
 <div class="proof-layout">
