@@ -645,14 +645,14 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       ${h1}
       <p class="lead">${esc(s.line)}</p>
       ${s.contact
-        ? `<div class="contact-links"><a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">@nikitaworkshop on Instagram</a></div>
-      <form class="contact-form" action="#/contact" method="post">
+        ? `<form class="contact-form" action="#/contact" method="post">
         <label>Name<input type="text" name="name" autocomplete="name" required></label>
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
         <label>Subject<input type="text" name="subject" autocomplete="off" required></label>
         <label>Message<textarea name="message" required></textarea></label>
         <button type="submit">Send</button>
-      </form>`
+      </form>
+      <div class="contact-links"><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">nikitaworkshop on Instagram</a></div>`
         : `<span class="note">Placeholder — details coming soon</span>`}`;
     }
     el.innerHTML = `<div class="panel-in">
