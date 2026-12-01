@@ -124,7 +124,7 @@ a,button{touch-action:manipulation}
 #room:not(.ready) #cat{visibility:hidden}
 
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size.
-   Labels: Option B frosted cream pills. The 5s idle fade is phone / coarse-pointer only.
+   Labels: Option B frosted cream pills. The 3s idle fade is phone / coarse-pointer only.
    On a computer (hover:hover and pointer:fine), a pill shows only on hover or :focus-visible, with the restored hover glow. */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
   left:calc(var(--cx)*100%/1024);top:calc(var(--cy)*100%/576);
@@ -891,11 +891,11 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }, { passive: true });
   scroller.addEventListener('touchmove', () => room.classList.add('interacted'), { once: true, passive: true });
 
-  /* ---- Option B labels: on phone / coarse pointer, hidden until 5s of idle in the
+  /* ---- Option B labels: on phone / coarse pointer, hidden until 3s of idle in the
      ready room, then fade in staggered. Any real interaction fades them out (~280ms) and re-arms.
      On a computer (hover:hover and pointer:fine) the idle timer never runs — pills show only on hover / :focus-visible. ---- */
   let labelsShown = false, labelTimer = 0, quietScroll = 0;
-  const LABEL_WAIT = 5000;
+  const LABEL_WAIT = 3000;
   const finePointerMq = matchMedia('(hover:hover) and (pointer:fine)');
   function phoneLabelIdle() { return !finePointerMq.matches; }
   function disarmLabels() {
