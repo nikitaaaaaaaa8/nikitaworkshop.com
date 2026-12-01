@@ -364,7 +364,12 @@ a,button{touch-action:manipulation}
 #sec-testimonials .proof-col-right figure:nth-child(odd){transform:rotate(1.3deg)}
 #sec-testimonials .proof-col-right figure:nth-child(even){transform:rotate(-1.6deg)}
 #sec-testimonials .proof-col figure.proof-yt:has(iframe){transform:none}
-#sec-testimonials .proof-col .proof-yt iframe{pointer-events:auto;transform:translateZ(0)}
+#sec-testimonials .proof-col .proof-yt iframe{pointer-events:auto}
+.yt-lightbox{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:max(56px,calc(env(safe-area-inset-top) + 48px)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(20,10,0,.88)}
+.yt-lightbox iframe{display:block;width:min(100%,920px);height:auto;aspect-ratio:16/9;border:0;border-radius:12px;background:#111}
+.yt-lightbox-close{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#fff7ea;color:#43280f;font:700 28px/1 var(--font);cursor:pointer}
+.yt-lightbox-close:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
+html.yt-lightbox-open,html.yt-lightbox-open body,html.yt-lightbox-open .panel{overflow:hidden}
 @media (min-width:900px){
   #sec-testimonials .panel-in{max-width:1180px;display:grid;grid-template-columns:minmax(160px,260px) minmax(0,640px) minmax(160px,260px);column-gap:20px}
   #sec-testimonials .back-link,#sec-testimonials h1{grid-column:2}
@@ -1553,19 +1558,70 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 
   route();   // a deep link such as #/photo skips the intro
 
+  function proofYtIframe(id, title, params) {
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+    iframe.title = title || 'YouTube video';
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    return iframe;
+  }
+  function nudgeYtPlay(iframe) {
+    iframe.addEventListener('load', () => {
+      try {
+        const win = iframe.contentWindow;
+        if (!win) return;
+        const send = func => win.postMessage(JSON.stringify({event: 'command', func, args: []}), '*');
+        send('mute');
+        send('playVideo');
+      } catch (err) {}
+    });
+  }
+  let ytBox = null, ytBoxArmed = false;
+  function closeYtLightbox() {
+    if (!ytBox) return;
+    ytBox.remove();
+    ytBox = null;
+    ytBoxArmed = false;
+    document.documentElement.classList.remove('yt-lightbox-open');
+    document.removeEventListener('keydown', onYtLightboxKey);
+  }
+  function onYtLightboxKey(e) { if (e.key === 'Escape') closeYtLightbox(); }
+  function openYtLightbox(id, title) {
+    if (ytBox) closeYtLightbox();
+    ytBox = document.createElement('div');
+    ytBox.className = 'yt-lightbox';
+    ytBox.setAttribute('role', 'dialog');
+    ytBox.setAttribute('aria-modal', 'true');
+    ytBox.setAttribute('aria-label', title || 'YouTube video');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'yt-lightbox-close';
+    close.setAttribute('aria-label', 'Close video');
+    close.textContent = '\u00d7';
+    const iframe = proofYtIframe(id, title, 'autoplay=1&mute=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
+    nudgeYtPlay(iframe);
+    ytBox.append(iframe, close);
+    document.documentElement.classList.add('yt-lightbox-open');
+    document.body.appendChild(ytBox);
+    close.addEventListener('click', e => { if (ytBoxArmed) closeYtLightbox(); });
+    ytBox.addEventListener('click', e => { if (ytBoxArmed && e.target === ytBox) closeYtLightbox(); });
+    document.addEventListener('keydown', onYtLightboxKey);
+    setTimeout(() => { ytBoxArmed = true; }, 450);
+  }
+  addEventListener('hashchange', closeYtLightbox);
   document.addEventListener('click', e => {
     const btn = e.target.closest('.proof-yt-facade');
     if (!btn) return;
     const id = btn.getAttribute('data-yt');
     if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
-    const mute = matchMedia('(hover: none) and (pointer: coarse)').matches;
-    const iframe = document.createElement('iframe');
-    iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1' + (mute ? '&mute=1' : '');
-    iframe.title = btn.getAttribute('data-title') || 'YouTube video';
-    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
-    iframe.allowFullscreen = true;
-    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    btn.replaceWith(iframe);
+    e.preventDefault();
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+      openYtLightbox(id, btn.getAttribute('data-title'));
+      return;
+    }
+    btn.replaceWith(proofYtIframe(id, btn.getAttribute('data-title'), 'autoplay=1&playsinline=1'));
   });
 })();
 </script>
