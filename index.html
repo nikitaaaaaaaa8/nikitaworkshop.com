@@ -151,6 +151,11 @@ a,button{touch-action:manipulation}
 #room.labels-on .hs .tag{opacity:1;transition-delay:calc(var(--label-i, 0) * 70ms)}
 #room:not(.labels-on) .hs .tag{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .28s ease;transition-delay:0s}
 .hs .tag.is-hover, .hs:hover .tag, .hs.tap .tag, .hs:focus-visible .tag{transition-delay:0s}
+/* Phone: hotspots glow (same look as computer hover) only while the labels are up: room-open reveal and after 2s idle. */
+@media not ((hover:hover) and (pointer:fine)){
+  .hs .ring{border-radius:inherit;border:2px solid transparent;background:transparent;transition:background .28s,border-color .28s,box-shadow .28s}
+  #room.labels-on .hs .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
+}
 @media (hover:hover) and (pointer:fine){
   /* 4c92866 hover glow — computer only. Do not restore the phone tap glow. */
   .hs .ring{border-radius:inherit;border:2px solid transparent;background:transparent;transition:background .22s,border-color .22s,box-shadow .22s}
