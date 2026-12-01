@@ -239,14 +239,18 @@ a,button{touch-action:manipulation}
 #vPush.on{opacity:1}
 /* phones decode a 960x540 push-in; keep the element the same aspect so scale math stays exact */
 @media (max-width:900px), (pointer:coarse){#vPush{width:960px;height:540px;margin:-270px 0 0 -480px}}
-.call{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-size:15px;font-weight:800;letter-spacing:.14em;
-  text-transform:uppercase;color:#7a4a24;text-shadow:0 1px 0 rgba(255,248,236,.7);opacity:0;pointer-events:none}
+.call{position:absolute;z-index:4;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 40px);
+  top:min(calc(50% + var(--S) * .40), calc(100% - 96px - env(safe-area-inset-bottom)));
+  text-align:center;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#fff7ea;background:#7a4a24;border-radius:999px;padding:13px 24px;box-shadow:0 6px 16px rgba(60,30,6,.22);
+  cursor:pointer;opacity:0;pointer-events:none}
+#intro.ready .call{pointer-events:auto}
 #intro.ready .call{animation:callin .9s ease .3s forwards}
 @keyframes callin{to{opacity:.85}}
 .skip{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));right:14px;border:0;background:none;color:#7a4a24;font:800 14px var(--font);
   letter-spacing:.08em;text-transform:uppercase;padding:12px 10px;min-height:44px;opacity:.95;cursor:pointer}
 .skip:hover,.skip:focus-visible{opacity:1;text-decoration:underline}
-#intro.busy .call,#intro.busy .skip{animation:none;transition:opacity .25s;opacity:0}
+#intro.busy .call,#intro.busy .skip{animation:none;transition:opacity .25s;opacity:0;pointer-events:none}
 #intro.busy .skip{pointer-events:none}
 /* Taps during door-open / push-in used to re-unlock and pause the zoom, freezing the screen. Swallow them. */
 #intro.busy .house{pointer-events:none;cursor:default}
@@ -1553,6 +1557,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 
   house.addEventListener('pointerdown', unlockInGesture);
   house.addEventListener('click', () => { unlockInGesture(); openDoor('tap'); });
+  const callPill = document.querySelector('#intro .call');
+  if (callPill) { callPill.addEventListener('pointerdown', unlockInGesture); callPill.addEventListener('click', () => house.click()); }
   $('#skip').addEventListener('click', () => openDoor('skip'));
 
   function retryMedia() {
