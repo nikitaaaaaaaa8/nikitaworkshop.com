@@ -233,12 +233,12 @@ a,button{touch-action:manipulation}
 #vPush.on{opacity:1}
 /* phones decode a 960x540 push-in; keep the element the same aspect so scale math stays exact */
 @media (max-width:900px), (pointer:coarse){#vPush{width:960px;height:540px;margin:-270px 0 0 -480px}}
-.call{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));text-align:center;font-size:13px;letter-spacing:.14em;
-  text-transform:uppercase;color:#a47a4e;opacity:0;pointer-events:none}
+.call{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-size:15px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:#7a4a24;text-shadow:0 1px 0 rgba(255,248,236,.7);opacity:0;pointer-events:none}
 #intro.ready .call{animation:callin .9s ease .3s forwards}
 @keyframes callin{to{opacity:.85}}
-.skip{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));right:14px;border:0;background:none;color:#a47a4e;font:600 12px var(--font);
-  letter-spacing:.08em;text-transform:uppercase;padding:12px 10px;min-height:44px;opacity:.65;cursor:pointer}
+.skip{position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));right:14px;border:0;background:none;color:#7a4a24;font:800 14px var(--font);
+  letter-spacing:.08em;text-transform:uppercase;padding:12px 10px;min-height:44px;opacity:.95;cursor:pointer}
 .skip:hover,.skip:focus-visible{opacity:1;text-decoration:underline}
 #intro.busy .call,#intro.busy .skip{animation:none;transition:opacity .25s;opacity:0}
 #intro.busy .skip{pointer-events:none}
