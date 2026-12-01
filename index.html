@@ -151,7 +151,7 @@ a,button{touch-action:manipulation}
 #room.labels-on .hs .tag{opacity:1;transition-delay:calc(var(--label-i, 0) * 70ms)}
 #room:not(.labels-on) .hs .tag{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .28s ease;transition-delay:0s}
 .hs .tag.is-hover, .hs:hover .tag, .hs.tap .tag, .hs:focus-visible .tag{transition-delay:0s}
-/* Phone: hotspots glow (same look as computer hover) only while the labels are up: room-open reveal and after 2s idle. */
+/* Phone: labels and hotspot glow are always on once the room is open (glow = computer hover look). */
 @media not ((hover:hover) and (pointer:fine)){
   .hs .ring{border-radius:inherit;border:2px solid transparent;background:transparent;transition:background .28s,border-color .28s,box-shadow .28s}
   #room.labels-on .hs .ring{background:var(--glow-soft);border-color:rgba(255,214,140,.95);box-shadow:0 0 22px 6px rgba(255,190,80,.55),inset 0 0 18px rgba(255,220,150,.45)}
@@ -875,7 +875,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     } else if (introDone) {
       room.inert = false;
       if (lastHs) lastHs.focus({ preventScroll: true });
-      armLabels();
+      if (phoneLabelIdle()) showLabels(); else armLabels();
     }
   }
   addEventListener('hashchange', route);
@@ -906,8 +906,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
      On a computer (hover:hover and pointer:fine) the idle timer never runs — pills show only on hover / :focus-visible. ---- */
   let labelsShown = false, labelTimer = 0, quietScroll = 0;
   const LABEL_WAIT = 2000;
-  const INTRO_LABEL_HOLD = 2500;                          // labels show on room open regardless of touch, then idle rule takes over
-  let labelHoldUntil = 0;
+  const SCROLL_SETTLE = 350;                              // phone: labels + glow return this long after a swipe stops
   const finePointerMq = matchMedia('(hover:hover) and (pointer:fine)');
   function phoneLabelIdle() { return !finePointerMq.matches; }
   function disarmLabels() {
@@ -975,9 +974,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }
   function introRevealLabels() {
     if (!phoneLabelIdle() || current) { armLabels(); return; }
-    labelHoldUntil = Date.now() + INTRO_LABEL_HOLD;
-    showLabels();
-    setTimeout(() => { labelHoldUntil = 0; if (labelsShown) hideLabels(); }, INTRO_LABEL_HOLD);
+    showLabels();                                          // phone: labels + glow stay on permanently
   }
   function armLabels() {
     if (!phoneLabelIdle()) { disarmLabels(); return; }
@@ -988,10 +985,15 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   function bumpLabelTimer(e) {
     if (!phoneLabelIdle()) { disarmLabels(); return; }
     if (!introDone) return;
-    if (Date.now() < labelHoldUntil) return;               // intro reveal: ignore touches until the hold ends
     if (quietScroll && (!e || e.type === 'scroll')) return;  // ignore centreScroll / slider nudge, not a user swipe
-    if (labelsShown) hideLabels();
-    else armLabels();
+    if (current) return;
+    clearTimeout(labelTimer);
+    if (e && e.type === 'scroll') {                          // phone: hide while the room is being swiped, back once it settles
+      if (labelsShown) { labelsShown = false; room.classList.remove('labels-on'); }
+      labelTimer = setTimeout(showLabels, SCROLL_SETTLE);
+      return;
+    }
+    if (!labelsShown) showLabels();                         // taps never hide them
   }
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
     addEventListener(ev, bumpLabelTimer, { passive: true, capture: true });
