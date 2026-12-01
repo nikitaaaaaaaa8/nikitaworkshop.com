@@ -124,7 +124,7 @@ a,button{touch-action:manipulation}
 #room:not(.ready) #cat{visibility:hidden}
 
 /* Hotspots are positioned in image units (1024x576) as % of the scene box, so they track the image at every size.
-   Labels: Option B frosted cream pills. The 3s idle fade is phone / coarse-pointer only.
+   Labels: Option B frosted cream pills. The 2s idle fade is phone / coarse-pointer only.
    On a computer (hover:hover and pointer:fine), a pill shows only on hover or :focus-visible, with the restored hover glow. */
 .hs{position:absolute;display:block;color:inherit;text-decoration:none;
   left:calc(var(--cx)*100%/1024);top:calc(var(--cy)*100%/576);
@@ -896,11 +896,13 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   }, { passive: true });
   scroller.addEventListener('touchmove', () => room.classList.add('interacted'), { once: true, passive: true });
 
-  /* ---- Option B labels: on phone / coarse pointer, hidden until 3s of idle in the
+  /* ---- Option B labels: on phone / coarse pointer, shown briefly when the room opens, then hidden until 2s of idle in the
      ready room, then fade in staggered. Any real interaction fades them out (~280ms) and re-arms.
      On a computer (hover:hover and pointer:fine) the idle timer never runs — pills show only on hover / :focus-visible. ---- */
   let labelsShown = false, labelTimer = 0, quietScroll = 0;
-  const LABEL_WAIT = 3000;
+  const LABEL_WAIT = 2000;
+  const INTRO_LABEL_HOLD = 2500;                          // labels show on room open regardless of touch, then idle rule takes over
+  let labelHoldUntil = 0;
   const finePointerMq = matchMedia('(hover:hover) and (pointer:fine)');
   function phoneLabelIdle() { return !finePointerMq.matches; }
   function disarmLabels() {
@@ -966,6 +968,12 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     clampTags();                                            // recompute from zero so a later .tap isn't sitting on a stale offset
     armLabels();
   }
+  function introRevealLabels() {
+    if (!phoneLabelIdle() || current) { armLabels(); return; }
+    labelHoldUntil = Date.now() + INTRO_LABEL_HOLD;
+    showLabels();
+    setTimeout(() => { labelHoldUntil = 0; if (labelsShown) hideLabels(); }, INTRO_LABEL_HOLD);
+  }
   function armLabels() {
     if (!phoneLabelIdle()) { disarmLabels(); return; }
     if (labelsShown || !introDone || current) return;
@@ -975,6 +983,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   function bumpLabelTimer(e) {
     if (!phoneLabelIdle()) { disarmLabels(); return; }
     if (!introDone) return;
+    if (Date.now() < labelHoldUntil) return;               // intro reveal: ignore touches until the hold ends
     if (quietScroll && (!e || e.type === 'scroll')) return;  // ignore centreScroll / slider nudge, not a user swipe
     if (labelsShown) hideLabels();
     else armLabels();
@@ -1294,7 +1303,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     if (!current) room.inert = false;
     centreScroll(); if (sliderOn()) syncKnob();
     dbg('intro finished'); settleCat(); queueNudge(); catPeekLoop();
-    requestAnimationFrame(() => { clampTags(); armLabels(); bindMouseHole(); });
+    requestAnimationFrame(() => { clampTags(); introRevealLabels(); bindMouseHole(); });
   }
 
   /* v2 clay mouse: play the baked peek every time the mouse hole is tapped or clicked (one at a time).
