@@ -1647,5 +1647,23 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   });
 })();
 </script>
+<script>
+(function () {
+  if (navigator.webdriver) return;
+  var primary = "https://api.nikitakovalenko.com";
+  var fallback = "https://kita-views.nikitaaaaaaaa.workers.dev";
+  function hit(base) {
+    return fetch(base + "/workshop/visit", {
+      method: "POST",
+      credentials: "omit",
+      cache: "no-store",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function (r) { if (!r.ok) throw new Error("visit"); });
+  }
+  hit(primary).catch(function () { return hit(fallback); }).catch(function () {});
+})();
+</script>
 </body>
 </html>
