@@ -333,6 +333,7 @@ a,button{touch-action:manipulation}
 /* Primary results CTA above the services cards; secondary client CTA after the last card */
 .results-link,.client-link{display:flex;justify-content:center;margin:0}
 .results-link{margin:24px 0 0}
+.home-link{margin:28px 0 12px}
 .client-link{margin:0 0 8px}
 .results-link a,.client-link a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;text-decoration:none;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;cursor:pointer;max-width:100%;box-sizing:border-box}
 .results-link a{background:var(--wood-dark);color:#fff7ea;box-shadow:0 1px 3px rgba(90,50,12,.2)}
@@ -760,7 +761,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 <figure><img src="assets/proof/tylerbwagner-ig.webp" width="520" height="393" alt="Instagram profile for tylerbwagner, 464,000 followers" loading="lazy" decoding="async"></figure>
 <figure><img src="assets/proof/bridgewater-google.webp" width="520" height="275" alt="Google review summary for Bridgewater Veterinary Hospital, 4.8 stars from 338 reviews" loading="lazy" decoding="async"></figure>
 </div>
-</div>`;
+</div>
+<div class="results-link home-link"><a href="#/room">Back to the workshop</a></div>`;
 
   const panels = $('#panels');
   for (const id of ORDER) {
