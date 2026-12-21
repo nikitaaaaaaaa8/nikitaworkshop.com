@@ -4,12 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nikita Workshop</title>
-<meta name="description" content="Nikita Workshop LLC — Photo and Video, Drone Stuff, and Social Media.">
+<meta name="description" content="Nikita Workshop LLC: Photo and Video, Drone Stuff, Social Media, and Business solutions in Bucks County, PA.">
 <meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://nikitaworkshop.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nikitaworkshop.com/">
 <meta property="og:title" content="Nikita Workshop">
-<meta property="og:description" content="Photo and Video, Drone Stuff, and Social Media.">
+<meta property="og:description" content="Photo and Video, Drone Stuff, Social Media, and Business solutions in Bucks County, PA.">
 <meta property="og:image" content="https://nikitaworkshop.com/assets/og-1200x630.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nikita Workshop">
+<meta name="twitter:description" content="Photo and Video, Drone Stuff, Social Media, and Business solutions in Bucks County, PA.">
+<meta name="twitter:image" content="https://nikitaworkshop.com/assets/og-1200x630.jpg">
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Nikita Workshop LLC",
+  "url": "https://nikitaworkshop.com/",
+  "email": "hello@nikitaworkshop.com",
+  "image": "https://nikitaworkshop.com/assets/og-1200x630.jpg",
+  "description": "Photo and Video, Drone Stuff, Social Media, and Business solutions in Bucks County, PA.",
+  "areaServed": {
+    "@type": "AdministrativeArea",
+    "name": "Bucks County, PA"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "addressRegion": "PA",
+    "addressCountry": "US"
+  },
+  "sameAs": [
+    "https://instagram.com/nikitaworkshop"
+  ]
+}
+</script>
 <link rel="preload" as="image" href="assets/video/closed-loop.webp?v=smoke3" type="image/webp">
 <link rel="preload" as="image" href="assets/video/poster-closed.webp" type="image/webp">
 <style>
@@ -21,7 +52,11 @@
   --sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);
   --sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);
 }
-@font-face{font-family:Nunito;src:url(assets/fonts/nunito-700.woff) format("woff");
+@font-face{font-family:Nunito;src:url(assets/fonts/nunito-400.woff2) format("woff2"),url(assets/fonts/nunito-400.woff) format("woff");
+  font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/fonts/nunito-600.woff2) format("woff2"),url(assets/fonts/nunito-600.woff) format("woff");
+  font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Nunito;src:url(assets/fonts/nunito-700.woff2) format("woff2"),url(assets/fonts/nunito-700.woff) format("woff");
   font-weight:700;font-style:normal;font-display:swap}
 @supports (height:100dvh){:root{--S:min(88vw,76dvh,760px)}}
 *{box-sizing:border-box}
@@ -36,7 +71,8 @@ a,button{touch-action:manipulation}
 #room{position:fixed;inset:0;background:#c98e57;z-index:1}
 .scroll{position:absolute;inset:0;overflow:hidden;
   background:linear-gradient(#d58c55 0 50%,#be6f3c 50% 100%)}
-.scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.scene{position:absolute;left:50%;top:auto;bottom:0;transform:translateX(-50%);
   width:max(100vw,177.7778vh);aspect-ratio:16/9}
 @supports (height:100dvh){.scene{width:max(100vw,177.7778dvh)}}
 .scene>picture{display:block;width:100%;height:100%}
@@ -148,8 +184,14 @@ a,button{touch-action:manipulation}
 @media (orientation:portrait), (pointer:coarse){
   .hs.tag-below .tag{bottom:calc(100% + 8px);top:auto;transform-origin:50% 100%}
 }
-#room.labels-on .hs .tag{opacity:1;transition-delay:calc(var(--label-i, 0) * 70ms)}
-#room:not(.labels-on) .hs .tag{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .28s ease;transition-delay:0s}
+.hs .tag .tag-short{display:none}
+@media (max-width:900px),(pointer:coarse){
+  .hs .tag .tag-full{display:none}
+  .hs .tag .tag-short{display:inline}
+}
+#room.labels-on .hs:not(.hs-secondary-tag) .tag,
+#room.labels-hint .hs:not(.hs-secondary-tag) .tag{opacity:1;transition-delay:calc(var(--label-i, 0) * 70ms)}
+#room:not(.labels-on):not(.labels-hint) .hs .tag{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .28s ease;transition-delay:0s}
 .hs .tag.is-hover, .hs:hover .tag, .hs.tap .tag, .hs:focus-visible .tag{transition-delay:0s}
 /* Per-service soft glow colors (default warm yellow). */
 .hs{--g-bg:rgba(255,193,90,.28);--g-bd:rgba(255,214,140,.95);--g-sh:rgba(255,190,80,.55);--g-in:rgba(255,220,150,.45)}
@@ -198,7 +240,7 @@ a,button{touch-action:manipulation}
   .scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
   .scroll::-webkit-scrollbar{display:none}
   /* Cap strip height so ~45% of the 16:9 room stays on screen — cat + stove fit together at the Contact end on tall phones. */
-  .scene{position:relative;left:auto;top:auto;transform:none;flex:none;
+  .scene{position:relative;left:auto;top:auto;bottom:auto;transform:none;flex:none;
     --strip-h:min(72vh, calc(100vw * 9 / 16 / 0.45));
     height:var(--strip-h);width:calc(var(--strip-h)*16/9);margin-top:calc((100vh - var(--strip-h))/2);
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 95%,transparent 100%);
@@ -216,11 +258,12 @@ a,button{touch-action:manipulation}
     --land-pad-b:max(36px, calc(env(safe-area-inset-bottom) + 28px));
     --land-pad-l:max(8px, env(safe-area-inset-left));
     padding:var(--land-pad-t) var(--land-pad-r) var(--land-pad-b) var(--land-pad-l)}
-  .scene{position:relative;left:auto;top:auto;transform:none;margin:0;flex:none;
+  .scene{position:relative;left:auto;top:auto;bottom:auto;transform:none;margin:0;flex:none;
     width:min(calc(100vw - var(--land-pad-l) - var(--land-pad-r)), calc((100vh - var(--land-pad-t) - var(--land-pad-b)) * 16 / 9));
     height:auto;aspect-ratio:16/9}
   @supports (height:100dvh){.scene{
     width:min(calc(100vw - var(--land-pad-l) - var(--land-pad-r)), calc((100dvh - var(--land-pad-t) - var(--land-pad-b)) * 16 / 9))}}
+  .hs .tag{font-size:11px;padding:4px 9px}
   .hint .m{display:none}
 }
 
@@ -282,10 +325,18 @@ a,button{touch-action:manipulation}
 #sec-contact .contact-form button{font-family:Nunito,sans-serif;font-weight:700;font-size:16px;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--wood-dark);color:#fff7ea;width:fit-content;max-width:100%;cursor:pointer}
 #sec-contact .contact-form button:disabled{opacity:.55;cursor:default}
 #sec-contact .booking-cal{width:100%;margin:0 0 26px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid rgba(122,74,36,.16)}
-#sec-contact .booking-cal iframe{display:block;width:100%;height:600px;border:0}
+#sec-contact .booking-cal iframe{display:block;width:100%;height:min(820px,82vh);min-height:680px;border:0}
 #sec-contact .contact-form .hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-#sec-contact .contact-form .form-status{margin:0;font-family:Nunito,sans-serif;font-weight:700;font-size:15px;line-height:1.3;color:#8a2f1a}
+#sec-contact .contact-form .form-status{margin:0;font-family:Nunito,sans-serif;font-weight:700;font-size:15px;line-height:1.4;color:#8a2f1a}
+#sec-contact .contact-form .form-status a{color:inherit;text-decoration:underline}
 #sec-contact .contact-form .form-status:empty{display:none}
+.send-toast{position:fixed;left:50%;top:max(18px,calc(env(safe-area-inset-top) + 12px));z-index:25;transform:translate(-50%,-16px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:999px;
+  background:rgba(247,236,217,.96);color:var(--ink);border:1px solid rgba(122,74,36,.32);
+  box-shadow:0 10px 28px rgba(60,30,6,.28);font-family:Nunito,var(--font);font-weight:700;font-size:15px;line-height:1.3;
+  transition:opacity .3s ease,transform .3s ease}
+.send-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.send-toast-close{border:0;background:none;color:var(--wood-dark);font:700 20px/1 var(--font);padding:0 2px;cursor:pointer}
 .panel h1{font-size:clamp(30px,8vw,44px);line-height:1.08;margin:18px 0 10px;letter-spacing:-.01em;outline:none}
 .panel p.lead{font-size:clamp(17px,4.6vw,20px);line-height:1.45;margin:0 0 18px;color:#5b3a1c}
 .note{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--wood-dark);background:var(--cream-2);
@@ -334,7 +385,7 @@ a,button{touch-action:manipulation}
 }
 #sec-social .services,#sec-photo .services,#sec-drone .services,#sec-ai .services{list-style:none;margin:16px 0 24px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #sec-social .services li,#sec-photo .services li,#sec-drone .services li,#sec-ai .services li{background:#fff8ec;border:1px solid rgba(122,74,36,.16);border-radius:16px;padding:16px 18px 18px}
-#sec-social .services h3,#sec-photo .services h3,#sec-drone .services h3,#sec-ai .services h3{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
+#sec-social .services h2,#sec-photo .services h2,#sec-drone .services h2,#sec-ai .services h2{margin:0 0 6px;font-size:17px;line-height:1.25;color:var(--ink);font-weight:700}
 #sec-social .services li.wide,#sec-photo .services li.wide,#sec-drone .services li.wide,#sec-ai .services li.wide{grid-column:1/-1}
 #sec-social .services p,#sec-photo .services p,#sec-drone .services p,#sec-ai .services p{margin:0;font-size:15px;line-height:1.5;color:#5b3a1c}
 #sec-social .more{border-top:1px solid rgba(122,74,36,.22);padding-top:20px;margin-top:8px}
@@ -369,6 +420,9 @@ a,button{touch-action:manipulation}
 #sec-testimonials .proof-col{display:flex;flex-direction:column;gap:14px;padding:8px 6px 4px}
 #sec-testimonials .proof-col figure{margin:0}
 #sec-testimonials .proof-col img{display:block;width:100%;height:auto;border-radius:14px;filter:drop-shadow(0 10px 18px rgba(90,50,12,.18));background:#fff8ec}
+#sec-testimonials .proof-col figure:not(.proof-video) img{cursor:zoom-in;transition:transform .2s ease}
+#sec-testimonials .proof-col figure:not(.proof-video) img:hover{transform:scale(1.02)}
+#sec-testimonials .proof-col figure:not(.proof-video) img:focus-visible{outline:2px solid var(--wood);outline-offset:3px}
 #sec-testimonials .proof-col .proof-video{filter:drop-shadow(0 10px 18px rgba(90,50,12,.18))}
 #sec-testimonials .proof-col .proof-video iframe{display:block;width:100%;aspect-ratio:9/16;height:auto;border:0;border-radius:14px;background:#111}
 #sec-testimonials .proof-col .proof-yt iframe,#sec-testimonials .proof-col .proof-yt .proof-yt-facade{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:14px;background:#111}
@@ -386,6 +440,7 @@ a,button{touch-action:manipulation}
 #sec-testimonials .proof-col .proof-yt iframe{pointer-events:auto}
 .yt-lightbox{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:max(56px,calc(env(safe-area-inset-top) + 48px)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(20,10,0,.88)}
 .yt-lightbox iframe{display:block;width:min(100%,920px);height:auto;aspect-ratio:16/9;border:0;border-radius:12px;background:#111}
+.yt-lightbox img.zoom-img{display:block;max-width:min(94vw,920px);max-height:calc(100vh - 110px);width:auto;height:auto;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.45);background:#fff8ec}
 .yt-lightbox-close{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border:0;border-radius:999px;background:#fff7ea;color:#43280f;font:700 28px/1 var(--font);cursor:pointer}
 .yt-lightbox-close:focus-visible{outline:2px solid var(--wood);outline-offset:2px}
 html.yt-lightbox-open,html.yt-lightbox-open body,html.yt-lightbox-open .panel{overflow:hidden}
@@ -422,6 +477,7 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 
 <!-- ROOM -->
 <main id="room" class="hold" inert aria-label="Inside the workshop">
+  <h1 class="sr-only">Nikita Workshop</h1>
   <span class="brand" aria-hidden="true">NIKITA WORKSHOP</span>
   <div class="scroll" id="scroller">
     <div class="scene" id="scene">
@@ -539,13 +595,13 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
           </g>
         </g>
       </svg>
-      <a class="hs" href="#/photo"  data-sec="photo"  style="--cx:215;--cy:416;--w:140;--h:250;--label-i:0"><span class="ring"></span><span class="dot"></span><span class="tag">Photo and Video</span></a>
-      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:298;--cy:227;--w:90;--h:90;--label-i:1"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
-      <a class="hs" href="#/social" data-sec="social" style="--cx:501;--cy:337;--w:152;--h:134;--label-i:2"><span class="ring"></span><span class="dot"></span><span class="tag">Social Media</span></a>
-      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:722;--cy:331;--w:208;--h:68;--label-i:3"><span class="ring"></span><span class="dot"></span><span class="tag">Drone Stuff</span></a>
-      <a class="hs tag-below" href="#/contact" data-sec="contact" style="--cx:852;--cy:462;--w:174;--h:158;--label-i:4"><span class="ring"></span><span class="dot"></span><span class="tag">Contact</span></a>
-      <a class="hs" href="#/ai" data-sec="ai" style="--cx:371;--cy:346;--w:98;--h:116;--label-i:5"><span class="ring"></span><span class="dot"></span><span class="tag">Business solutions</span></a>
-      <a class="hs" href="#/testimonials" data-sec="testimonials" style="--cx:519;--cy:485;--w:64;--h:84;--label-i:6"><span class="ring"></span><span class="dot"></span><span class="tag">Testimonials</span></a>
+      <a class="hs" href="#/photo"  data-sec="photo"  style="--cx:215;--cy:416;--w:140;--h:250;--label-i:0"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Photo and Video</span><span class="tag-short">Photo / Video</span></span></a>
+      <a class="hs hs-secondary-tag" href="#/drone"  data-sec="drone"  style="--cx:298;--cy:227;--w:90;--h:90;--label-i:1"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Drone Stuff</span><span class="tag-short">Drone</span></span></a>
+      <a class="hs" href="#/social" data-sec="social" style="--cx:501;--cy:337;--w:152;--h:134;--label-i:2"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Social Media</span><span class="tag-short">Social</span></span></a>
+      <a class="hs" href="#/drone"  data-sec="drone"  style="--cx:722;--cy:331;--w:208;--h:68;--label-i:3"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Drone Stuff</span><span class="tag-short">Drone</span></span></a>
+      <a class="hs tag-below" href="#/contact" data-sec="contact" style="--cx:852;--cy:462;--w:174;--h:158;--label-i:4"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Contact</span><span class="tag-short">Contact</span></span></a>
+      <a class="hs" href="#/ai" data-sec="ai" style="--cx:371;--cy:346;--w:98;--h:116;--label-i:5"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Business solutions</span><span class="tag-short">Business</span></span></a>
+      <a class="hs" href="#/testimonials" data-sec="testimonials" style="--cx:519;--cy:485;--w:64;--h:84;--label-i:6"><span class="ring"></span><span class="dot"></span><span class="tag"><span class="tag-full">Testimonials</span><span class="tag-short">Reviews</span></span></a>
     </div>
   </div>
   <div class="slider" id="slider" role="slider" tabindex="0" aria-label="Look left and right around the workshop" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
@@ -586,8 +642,12 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   <div class="call" aria-hidden="true">Tap the door</div>
 </div>
 
-<!-- SECTIONS (placeholder pages) -->
+<!-- SECTIONS (lazy-mounted on first open) -->
 <div id="panels"></div>
+<div class="send-toast" id="sendToast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="send-toast-msg">Sent. Nikita will reply within a day.</span>
+  <button type="button" class="send-toast-close" aria-label="Dismiss">&times;</button>
+</div>
 
 <noscript><div class="ns"><div><h1>Nikita Workshop</h1><p>This page needs JavaScript. Email <a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a>.</p></div></div></noscript>
 
@@ -609,100 +669,101 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     testimonials:  { title: 'Testimonials', testimonialsPage: true },
   };
   const ORDER = ['photo','drone','social','contact','ai','testimonials'];
-  const ALIAS = { video: 'photo', marketing: 'social', computer: 'social' };
+  const ALIAS = { video: 'photo', marketing: 'social', computer: 'social', business: 'ai', reviews: 'testimonials' };
   const esc = s => s.replace(/&/g, '&amp;');
 
-  const resultsLink = `<div class="results-link"><a href="#/testimonials">See our results</a></div>`;
+  const bookShootLink = `<div class="results-link"><a href="#/contact">Book a shoot</a></div>`;
+  const getQuoteLink = `<div class="results-link"><a href="#/contact">Get a quote</a></div>`;
   const clientLink = `<div class="client-link"><a href="#/testimonials">Client testimonials</a></div>`;
   const SOCIAL_PAGE = `
       <p class="lead">Same business, different social media guy</p>
       <section class="phones" aria-label="Sample Instagram profile, before and after">
         <div class="pair">
           <figure>
-            <img src="assets/social/before-phone.png" width="1398" height="2868" alt="Sample Instagram profile before: a plain page with four dull posts" decoding="async">
+            <img src="assets/social/before-phone.webp" width="600" height="1231" alt="Sample Instagram profile before: a plain page with four dull posts" decoding="async">
           </figure>
           <figure>
-            <img src="assets/social/after-phone.png" width="1398" height="2868" alt="Sample Instagram profile after: a bright, full grid of reels and designed posts" decoding="async">
+            <img src="assets/social/after-phone.webp" width="600" height="1231" alt="Sample Instagram profile after: a bright, full grid of reels and designed posts" decoding="async">
           </figure>
         </div>
       </section>
-      ${resultsLink}
+      ${getQuoteLink}
       <ul class="services">
-        <li><h3>Profile reset</h3><p>We’ll refresh what people see first: profile picture, bio, and story highlights. Phone, website, and address go on the profile, plus your schedule if there’s room. We’ll connect it to your Facebook page.</p></li>
-        <li><h3>Short form video</h3><p>We shoot, edit, and post. It’s your business. We just make sure it shows.</p></li>
-        <li><h3>Stories</h3><p>Stories that keep the page active, not only the highlights up top.</p></li>
-        <li><h3>Designed posts</h3><p>Designed posts for announcements, seasonal, promos, and contests.</p></li>
-        <li><h3>Guerrilla marketing</h3><p>Want the news out naturally, with no ads? We’ll spread it across several posts and channels so your audience actually hears it.</p></li>
-        <li><h3>Paid ads</h3><p>We set up and run ads on Meta, Google, and X. We work with all budgets.</p></li>
-        <li><h3>Promotional video</h3><p>Need to show off a new product or service? We’ll shoot a high quality video and put some paid ads behind it.</p></li>
-        <li><h3>Picture day</h3><p>We’ll send a photographer for updated photos of the business, for the page and for social.</p></li>
-        <li><h3>Creative</h3><p>Need ideas, a creative reel, or a trend that fits you? We’re not short on those.</p></li>
-        <li><h3>Cameras</h3><p>POV, a camera left running for the in between moments, or more than one angle. We’ll figure out the setup.</p></li>
-        <li><h3>Cross post</h3><p>Only have time to hit send on Facebook? We’ll put it on Instagram, Facebook, TikTok, X, and YouTube Shorts.</p></li>
-        <li><h3>Interact with followers</h3><p>We’ll reply to new messages and comments on all platforms.</p></li>
-        <li class="wide"><h3>Custom</h3><p>Don’t see it here? Every business is a little different. We can help you grow, or just take something off your plate.</p></li>
+        <li><h2>Profile reset</h2><p>We’ll refresh what people see first: profile picture, bio, and story highlights. Phone, website, and address go on the profile, plus your schedule if there’s room. We’ll connect it to your Facebook page.</p></li>
+        <li><h2>Short form video</h2><p>We shoot, edit, and post. It’s your business. We just make sure it shows.</p></li>
+        <li><h2>Stories</h2><p>Stories that keep the page active, not only the highlights up top.</p></li>
+        <li><h2>Designed posts</h2><p>Designed posts for announcements, seasonal, promos, and contests.</p></li>
+        <li><h2>Guerrilla marketing</h2><p>Want the news out naturally, with no ads? We’ll spread it across several posts and channels so your audience actually hears it.</p></li>
+        <li><h2>Paid ads</h2><p>We set up and run ads on Meta, Google, and X. We work with all budgets.</p></li>
+        <li><h2>Promotional video</h2><p>Need to show off a new product or service? We’ll shoot a high quality video and put some paid ads behind it.</p></li>
+        <li><h2>Picture day</h2><p>We’ll send a photographer for updated photos of the business, for the page and for social.</p></li>
+        <li><h2>Creative</h2><p>Need ideas, a creative reel, or a trend that fits you? We’re not short on those.</p></li>
+        <li><h2>Cameras</h2><p>POV, a camera left running for the in between moments, or more than one angle. We’ll figure out the setup.</p></li>
+        <li><h2>Cross post</h2><p>Only have time to hit send on Facebook? We’ll put it on Instagram, Facebook, TikTok, X, and YouTube Shorts.</p></li>
+        <li><h2>Interact with followers</h2><p>We’ll reply to new messages and comments on all platforms.</p></li>
+        <li class="wide"><h2>Custom</h2><p>Don’t see it here? Every business is a little different. We can help you grow, or just take something off your plate.</p></li>
       </ul>
       ${clientLink}
 `;
   const PHOTO_PAGE = `
       <section class="photo-video-hero" aria-label="Photo and Video work, cycling through six services">
         <figure>
-          <img class="pv-slide" src="assets/photovideo/imac-lime-01-real-estate-photo.webp" width="1694" height="1488" alt="An iMac showing Photo and Video work: real estate photo, a walkthrough, a birthday, a DJ set, an event, and an edit" decoding="async">
-          <img class="pv-slide" src="assets/photovideo/imac-lime-02-real-estate-walkthrough.webp" width="1694" height="1488" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img class="pv-slide" src="assets/photovideo/imac-lime-03-birthdays.webp" width="1694" height="1488" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img class="pv-slide" src="assets/photovideo/imac-lime-04-dj-sets.webp" width="1694" height="1488" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img class="pv-slide" src="assets/photovideo/imac-lime-05-events.webp" width="1694" height="1488" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img class="pv-slide" src="assets/photovideo/imac-lime-06-editing.webp" width="1694" height="1488" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="pv-slide" src="assets/photovideo/imac-lime-01-real-estate-photo.webp" width="960" height="843" alt="An iMac showing Photo and Video work: real estate photo, a walkthrough, a birthday, a DJ set, an event, and an edit" decoding="async">
+          <img class="pv-slide" src="assets/photovideo/imac-lime-02-real-estate-walkthrough.webp" width="960" height="843" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="pv-slide" src="assets/photovideo/imac-lime-03-birthdays.webp" width="960" height="843" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="pv-slide" src="assets/photovideo/imac-lime-04-dj-sets.webp" width="960" height="843" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="pv-slide" src="assets/photovideo/imac-lime-05-events.webp" width="960" height="843" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img class="pv-slide" src="assets/photovideo/imac-lime-06-editing.webp" width="960" height="843" alt="" aria-hidden="true" loading="lazy" decoding="async">
         </figure>
       </section>
-      ${resultsLink}
+      ${bookShootLink}
       <ul class="services">
-        <li><h3>Real estate photo</h3><p>Your standard home photos, with Nikita’s touch.</p></li>
-        <li><h3>Concert or night life</h3><p>Incredible in low light, for those evening moods.</p></li>
-        <li><h3>Birthdays</h3><p>We capture the real emotions of a beautiful moment, so you can keep the memory.</p></li>
-        <li><h3>Promotional content</h3><p>Want a commercial level video for your business? We’ll shoot it.</p></li>
-        <li><h3>DJ sets</h3><p>We film your set with more than one camera and deliver the edit.</p></li>
-        <li><h3>Events</h3><p>Parties, club nights, and the ones that come up last minute.</p></li>
-        <li><h3>Music videos</h3><p>Want a video for your song? We shoot it and edit it.</p></li>
-        <li><h3>Real Estate Walkthrough</h3><p>We’ll shoot a cinematic walkthrough of the highlights of the house.</p></li>
-        <li class="wide"><h3>Editing</h3><p>Already have the footage? Send it over and we’ll edit it, podcast clips too.</p></li>
+        <li><h2>Real estate photo</h2><p>Your standard home photos, with Nikita’s touch.</p></li>
+        <li><h2>Concert or night life</h2><p>Incredible in low light, for those evening moods.</p></li>
+        <li><h2>Birthdays</h2><p>We capture the real emotions of a beautiful moment, so you can keep the memory.</p></li>
+        <li><h2>Promotional content</h2><p>Want a commercial level video for your business? We’ll shoot it.</p></li>
+        <li><h2>DJ sets</h2><p>We film your set with more than one camera and deliver the edit.</p></li>
+        <li><h2>Events</h2><p>Parties, club nights, and the ones that come up last minute.</p></li>
+        <li><h2>Music videos</h2><p>Want a video for your song? We shoot it and edit it.</p></li>
+        <li><h2>Real Estate Walkthrough</h2><p>We’ll shoot a cinematic walkthrough of the highlights of the house.</p></li>
+        <li class="wide"><h2>Editing</h2><p>Already have the footage? Send it over and we’ll edit it, podcast clips too.</p></li>
       </ul>
       ${clientLink}`;
   const DRONE_PAGE = `
       <p class="faa-badge"><img src="assets/img/faa-seal-1x.webp" srcset="assets/img/faa-seal-1x.webp 1x, assets/img/faa-seal-2x.webp 2x, assets/img/faa-seal-3x.webp 3x" width="21" height="22" alt="" decoding="async">FAA Part 107 certified</p>
       <section class="ground-above" aria-label="The same house from the ground and from above">
         <figure>
-          <img src="assets/drone/ground-vs-above.webp" width="3120" height="1482" alt="A camera showing a house from the ground next to a drone controller showing the same house from above" decoding="async">
+          <img src="assets/drone/ground-vs-above.webp" width="1200" height="570" alt="A camera showing a house from the ground next to a drone controller showing the same house from above" decoding="async">
         </figure>
       </section>
-      ${resultsLink}
+      ${bookShootLink}
       <ul class="services">
-        <li><h3>Real estate</h3><p>Commercial or residential. We’ll capture the whole property from above.</p></li>
-        <li><h3>Construction progress</h3><p>We’ll document the site as it goes up and help estimate how much material is left.</p></li>
-        <li><h3>Infrastructure inspections</h3><p>We’ll fly the inspection and capture what’s hard to see from the ground.</p></li>
-        <li><h3>Promotional footage</h3><p>Progress footage for trades like landscaping, so you can show the job as it moves.</p></li>
-        <li><h3>Surveying land</h3><p>We’ll map the land and turn the flight into orthomosaics, stockpile measurements, or 3D site models.</p></li>
-        <li><h3>Search and rescue</h3><p>Extra eyes from the air when you need to cover more ground.</p></li>
-        <li><h3>Visual observer</h3><p>Need a VO? We can send one person, or a team of FAA Part 107 certified pilots.</p></li>
-        <li><h3>FPV flythroughs</h3><p>Business promo. Coming soon.</p></li>
+        <li><h2>Real estate</h2><p>Commercial or residential. We’ll capture the whole property from above.</p></li>
+        <li><h2>Construction progress</h2><p>We’ll document the site as it goes up and help estimate how much material is left.</p></li>
+        <li><h2>Infrastructure inspections</h2><p>We’ll fly the inspection and capture what’s hard to see from the ground.</p></li>
+        <li><h2>Promotional footage</h2><p>Progress footage for trades like landscaping, so you can show the job as it moves.</p></li>
+        <li><h2>Surveying land</h2><p>We’ll map the land and turn the flight into orthomosaics, stockpile measurements, or 3D site models.</p></li>
+        <li><h2>Search and rescue</h2><p>Extra eyes from the air when you need to cover more ground.</p></li>
+        <li><h2>Visual observer</h2><p>Need a VO? We can send one person, or a team of FAA Part 107 certified pilots.</p></li>
+        <li><h2>FPV flythroughs</h2><p>Business promo. Coming soon.</p></li>
       </ul>
       ${clientLink}`;
   const AI_PAGE = `
       <section class="listing-paper" aria-label="Sample Google listing printed on paper">
         <figure>
-          <img src="assets/business/mylandscaper-listing-paper.webp" width="1464" height="1854" alt="Sample Google listing printed on paper for MyLandscaper" decoding="async">
+          <img src="assets/business/mylandscaper-listing-paper.webp" width="1050" height="1330" alt="Sample Google listing printed on paper for MyLandscaper" decoding="async">
         </figure>
       </section>
-      ${resultsLink}
+      ${getQuoteLink}
       <ul class="services">
-        <li><h3>AI integration</h3><p>We simplify your systems and take the most mundane tasks off your plate.</p></li>
-        <li><h3>Business listings</h3><p>Google, Apple Maps, Yelp, and the right account in the right places.</p></li>
-        <li><h3>Google reviews</h3><p>We help you get real Google reviews from real customers.</p></li>
-        <li><h3>Website design and building</h3><p>We’ll design your site and build it.</p></li>
-        <li><h3>Inventory management</h3><p>We set up the software and find solutions to the problems that keep coming up.</p></li>
-        <li><h3>Effortless migration</h3><p>Upgrade from a legacy system with as little downtime as possible, and without losing your data.</p></li>
-        <li><h3>SEO and AI search</h3><p>We work on how people find you on Google and in AI search.</p></li>
-        <li><h3>Paid media</h3><p>We help write articles and editorials on your business.</p></li>
+        <li><h2>AI integration</h2><p>We simplify your systems and take the most mundane tasks off your plate.</p></li>
+        <li><h2>Business listings</h2><p>Google, Apple Maps, Yelp, and the right account in the right places.</p></li>
+        <li><h2>Google reviews</h2><p>We help you get real Google reviews from real customers.</p></li>
+        <li><h2>Website design and building</h2><p>We’ll design your site and build it.</p></li>
+        <li><h2>Inventory management</h2><p>We set up the software and find solutions to the problems that keep coming up.</p></li>
+        <li><h2>Effortless migration</h2><p>Upgrade from a legacy system with as little downtime as possible, and without losing your data.</p></li>
+        <li><h2>SEO and AI search</h2><p>We work on how people find you on Google and in AI search.</p></li>
+        <li><h2>Paid media</h2><p>We help write articles and editorials on your business.</p></li>
       </ul>
       ${clientLink}`;
 
@@ -777,57 +838,32 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
 
   const panels = $('#panels');
   for (const id of ORDER) {
-    const s = SECTIONS[id];
     const el = document.createElement('section');
     el.className = 'panel'; el.id = 'sec-' + id; el.setAttribute('aria-labelledby', 'h-' + id);
-    const back = `<a class="back-link" href="#/room"><span aria-hidden="true">←</span> Back to the workshop</a>`;
-    const h1 = `<h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>`;
-    let inner;
-    if (s.socialPage) {
-      inner = back + h1 + SOCIAL_PAGE;
-    } else if (s.photoPage) {
-      inner = back + h1 + PHOTO_PAGE;
-    } else if (s.dronePage) {
-      inner = back + h1 + DRONE_PAGE;
-    } else if (s.aiPage) {
-      inner = back + h1 + AI_PAGE;
-    } else if (s.testimonialsPage) {
-      inner = back + h1 + TESTIMONIALS_PAGE;
-    } else if (!s.art) {
-      inner = back + h1;
-    } else {
-      const [x, y, w, h] = s.art;
-      const bs = (1024 / w * 100).toFixed(2) + '% auto';
-      const bp = (x / (1024 - w) * 100).toFixed(2) + '% ' + (y / (576 - h) * 100).toFixed(2) + '%';
-      inner = `${back}
-      <div class="art" role="img" aria-label="${s.contact ? 'An envelope with a wax seal' : esc(s.title) + ' — from the workshop'}" style="--ar:${w}/${h};--bs:${bs};--bp:${bp}"></div>
-      ${h1}
-      <p class="lead">${esc(s.line)}</p>
-      ${s.contact
-        ? `<!-- Google Calendar Appointment Scheduling begin -->
-      <div class="booking-cal"><iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3QAZt7p3BT1nStd3ZEvl1P0teEwzJyzRlifX37Go7wbiiejRqWrC9aXtb6yKiDWoRfZ4rMbKKu?gv=true" title="Book a time with Nikita Workshop" loading="lazy" style="border: 0" width="100%" height="600" frameborder="0"></iframe></div>
-      <!-- end Google Calendar Appointment Scheduling -->
-      <p class="lead form-lead">Reach Out by Email</p>
-      <form class="contact-form" action="#/contact" method="post">
-        <label>Name<input type="text" name="name" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <label>Subject<input type="text" name="subject" autocomplete="off" required></label>
-        <label>Message<textarea name="message" required></textarea></label>
-        <input type="text" name="honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button type="submit">Send</button>
-        <p class="form-status" role="alert"></p>
-      </form>
-      <div class="contact-links"><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">nikitaworkshop on Instagram</a></div>`
-        : `<span class="note">Placeholder — details coming soon</span>`}`;
-    }
-    el.innerHTML = `<div class="panel-in">
-      ${inner}
-</div>`;
     panels.appendChild(el);
   }
 
-  const contactForm = $('#sec-contact .contact-form');
-  if (contactForm) {
+  const sendToast = $('#sendToast');
+  let toastTimer = 0;
+  function hideSendToast() {
+    clearTimeout(toastTimer);
+    if (sendToast) sendToast.classList.remove('show');
+  }
+  function showSendToast() {
+    if (!sendToast) return;
+    clearTimeout(toastTimer);
+    sendToast.classList.add('show');
+    toastTimer = setTimeout(hideSendToast, 5500);
+  }
+  if (sendToast) {
+    const closeBtn = sendToast.querySelector('.send-toast-close');
+    if (closeBtn) closeBtn.addEventListener('click', hideSendToast);
+  }
+
+  function bindContactForm(panelEl) {
+    const contactForm = panelEl.querySelector('.contact-form');
+    if (!contactForm || contactForm.dataset.bound) return;
+    contactForm.dataset.bound = '1';
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (contactForm.dataset.busy) return;
@@ -858,39 +894,133 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
         ok = false;
       }
       if (!ok) {
-        if (statusEl) statusEl.textContent = 'That did not send. Please try again.';
+        if (statusEl) {
+          statusEl.innerHTML = 'That did not send. Please try again or email <a href="mailto:hello@nikitaworkshop.com">hello@nikitaworkshop.com</a>.';
+        }
         delete contactForm.dataset.busy;
         if (btn) btn.disabled = false;
         return;
       }
-      /* success: stove sequence, then #/room (reduced motion goes straight to #/room) */
+      /* success: reset form, run stove sequence, then #/room + confirmation toast (reduced motion skips clip/zoom) */
+      contactForm.reset();
       try { await playSendSequence(); } finally {
         delete contactForm.dataset.busy;
         if (btn) btn.disabled = false;
+        showSendToast();
       }
     });
   }
 
+  function mountPanel(id) {
+    const el = $('#sec-' + id);
+    if (!el || el.dataset.mounted) return el;
+    el.dataset.mounted = '1';
+    const s = SECTIONS[id];
+    const back = `<a class="back-link" href="#/room"><span aria-hidden="true">←</span> Back to the workshop</a>`;
+    const h1 = `<h1 id="h-${id}" tabindex="-1">${esc(s.title)}</h1>`;
+    let inner;
+    if (s.socialPage) {
+      inner = back + h1 + SOCIAL_PAGE;
+    } else if (s.photoPage) {
+      inner = back + h1 + PHOTO_PAGE;
+    } else if (s.dronePage) {
+      inner = back + h1 + DRONE_PAGE;
+    } else if (s.aiPage) {
+      inner = back + h1 + AI_PAGE;
+    } else if (s.testimonialsPage) {
+      inner = back + h1 + TESTIMONIALS_PAGE;
+    } else if (!s.art) {
+      inner = back + h1;
+    } else {
+      const [x, y, w, h] = s.art;
+      const bs = (1024 / w * 100).toFixed(2) + '% auto';
+      const bp = (x / (1024 - w) * 100).toFixed(2) + '% ' + (y / (576 - h) * 100).toFixed(2) + '%';
+      inner = `${back}
+      <div class="art" role="img" aria-label="${s.contact ? 'An envelope with a wax seal' : esc(s.title) + ' from the workshop'}" style="--ar:${w}/${h};--bs:${bs};--bp:${bp}"></div>
+      ${h1}
+      <p class="lead">${esc(s.line)}</p>
+      ${s.contact
+        ? `<!-- Google Calendar Appointment Scheduling begin -->
+      <div class="booking-cal"><iframe src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3QAZt7p3BT1nStd3ZEvl1P0teEwzJyzRlifX37Go7wbiiejRqWrC9aXtb6yKiDWoRfZ4rMbKKu?gv=true" title="Book a time with Nikita Workshop" style="border: 0" width="100%" height="760" frameborder="0"></iframe></div>
+      <!-- end Google Calendar Appointment Scheduling -->
+      <p class="lead form-lead">Reach Out by Email</p>
+      <form class="contact-form" action="#/contact" method="post">
+        <label>Name<input type="text" name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <label>Subject<input type="text" name="subject" autocomplete="off" required></label>
+        <label>Message<textarea name="message" required></textarea></label>
+        <input type="text" name="honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit">Send</button>
+        <p class="form-status" role="alert"></p>
+      </form>
+      <div class="contact-links"><a href="https://instagram.com/nikitaworkshop" target="_blank" rel="noopener noreferrer">nikitaworkshop on Instagram</a></div>`
+        : `<span class="note">Details coming soon</span>`}`;
+    }
+    el.innerHTML = `<div class="panel-in">
+      ${inner}
+</div>`;
+    if (s.contact) bindContactForm(el);
+    if (s.testimonialsPage) {
+      for (const img of el.querySelectorAll('.proof-col figure:not(.proof-video) img')) {
+        img.tabIndex = 0;
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', 'Enlarge: ' + (img.alt || 'proof screenshot'));
+      }
+    }
+    return el;
+  }
+
   const room = $('#room'), intro = $('#intro'), scroller = $("#scroller");
   let introDone = false, opened = false, timer = 0, current = null, lastHs = null, sending = false;
+  let ytBox = null, ytBoxArmed = false, imgBox = null;
+  let prevWasRoom = false;
+  const scrollPos = Object.create(null);
+
+  function closeToRoom(e) {
+    if (e) e.preventDefault();
+    if (prevWasRoom && history.length > 1) {
+      history.back();
+    } else {
+      location.hash = '#/room';
+    }
+  }
+  panels.addEventListener('click', e => {
+    const a = e.target.closest('a.back-link, .home-link a');
+    if (a && a.getAttribute('href') === '#/room') closeToRoom(e);
+  });
 
   /* ---- router: #/photo opens a section, anything else = room ---- */
   function route() {
-    const raw = (location.hash.match(/^#\/([a-z]+)$/) || [])[1];
+    const m = location.hash.match(/^#\/?([a-zA-Z]+)\/?$/);
+    const raw = m ? m[1].toLowerCase() : '';
     const id = ALIAS[raw] || raw;
     const next = SECTIONS[id] ? id : null;
     if (next && !introDone) finishIntro();
     if (next === current) return;
-    if (current) $('#sec-' + current).classList.remove('show');
+    const leaving = current;
+    if (leaving) {
+      const prevEl = $('#sec-' + leaving);
+      if (prevEl) {
+        scrollPos[leaving] = prevEl.scrollTop;
+        prevEl.classList.remove('show');
+      }
+    }
+    prevWasRoom = !leaving && !!next && introDone;
     current = next;
+    document.title = next ? SECTIONS[next].title + ' | Nikita Workshop' : 'Nikita Workshop';
     if (next) {
-      const p = $('#sec-' + next);
-      p.scrollTop = 0; p.classList.add('show');
+      const p = mountPanel(next);
+      p.classList.add('show');
+      p.scrollTop = scrollPos[next] || 0;
       if (next === 'contact') prepSend();
       room.inert = true; room.classList.add('interacted');
       clearTimeout(labelTimer);
+      clearDesktopHint();
       if (labelsShown) { labelsShown = false; room.classList.remove('labels-on'); }
-      requestAnimationFrame(() => $('#h-' + next).focus({ preventScroll: true }));
+      requestAnimationFrame(() => {
+        const h = $('#h-' + next);
+        if (h) h.focus({ preventScroll: true });
+      });
     } else if (introDone) {
       room.inert = false;
       if (lastHs) lastHs.focus({ preventScroll: true });
@@ -898,7 +1028,9 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     }
   }
   addEventListener('hashchange', route);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && current && !sending) location.hash = '#/room'; });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && current && !sending && !ytBox && !imgBox) closeToRoom(e);
+  });
   room.addEventListener('click', e => { const a = e.target.closest('.hs'); if (a) lastHs = a; });
   room.addEventListener('pointerdown', () => room.classList.add('interacted'), { once: true });
   /* tap glow: light every hotspot of the touched section on pointerdown, hold ~450ms after release */
@@ -939,26 +1071,51 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
   function safeInset(name) {
     return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
   }
-  function clampTags() {                                    // keep each pill on its hotspot; only nudge to stay inside the 16:9 room (and above the slider / iOS toolbar). Never pull a pill into the current viewport — those offsets go stale after a swipe.
+  let desktopHintTimer = 0;
+  function clearDesktopHint() {
+    clearTimeout(desktopHintTimer);
+    desktopHintTimer = 0;
+    room.classList.remove('labels-hint');
+  }
+  function showDesktopHint() {
+    if (reduce || phoneLabelIdle() || current) return;
+    clearDesktopHint();
+    clampTags();
+    room.classList.add('labels-hint');
+    desktopHintTimer = setTimeout(() => {
+      desktopHintTimer = 0;
+      room.classList.remove('labels-hint');
+    }, 2800);
+  }
+  room.addEventListener('pointerover', e => {
+    if (desktopHintTimer && e.target.closest('.hs')) clearDesktopHint();
+  });
+
+  function clampTags() {
     const scene = $('#scene'); if (!scene) return;
     const s = scene.getBoundingClientRect();
     const pad = 8;
-    const fade = matchMedia('(orientation:portrait)').matches ? Math.ceil(s.height * 0.05) : 0;
+    const isPortrait = matchMedia('(orientation:portrait)').matches;
+    const fade = isPortrait ? Math.ceil(s.height * 0.05) : 0;
     const vv = window.visualViewport;
+    const vvLeft = vv ? vv.offsetLeft : 0;
     const vvTop = vv ? vv.offsetTop : 0;
-    const vvBottom = vvTop + (vv ? vv.height : innerHeight);
-    const sat = safeInset('--sat'), sab = safeInset('--sab');
-    let top = s.top + fade + pad;
-    let bottom = s.bottom - fade - pad;
-    // vertical only: don't slide under the Safari toolbar or the portrait slider when the hotspot is in view
-    top = Math.max(top, vvTop + sat + pad);
-    bottom = Math.min(bottom, vvBottom - sab - pad);
+    const vvWidth = vv ? vv.width : innerWidth;
+    const vvHeight = vv ? vv.height : innerHeight;
+    const vvRight = vvLeft + vvWidth;
+    const vvBottom = vvTop + vvHeight;
+    const sat = safeInset('--sat'), sab = safeInset('--sab'), sal = safeInset('--sal'), sar = safeInset('--sar');
+    let top = Math.max(s.top + fade + pad, vvTop + sat + pad);
+    let bottom = Math.min(s.bottom - fade - pad, vvBottom - sab - pad);
     const sl = $('#slider');
     if (sl && getComputedStyle(sl).display !== 'none') {
       const sb = sl.getBoundingClientRect();
       if (sb.height) bottom = Math.min(bottom, sb.top - pad);
     }
-    const left = s.left + pad, right = s.right - pad;
+    const sceneLeft = s.left + pad, sceneRight = s.right - pad;
+    const viewLeft = Math.max(sceneLeft, vvLeft + sal + pad);
+    const viewRight = Math.min(sceneRight, vvRight - sar - pad);
+    const items = [];
     for (const h of room.querySelectorAll('.hs')) {
       const tag = h.querySelector('.tag'); if (!tag) continue;
       tag.style.transition = 'none';
@@ -967,15 +1124,58 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       void tag.offsetWidth;
       const r = tag.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) { tag.style.transition = ''; continue; }
+      const hr = h.getBoundingClientRect();
+      const inView = hr.right > vvLeft && hr.left < vvRight;
+      const minX = (!isPortrait || inView) ? viewLeft : sceneLeft;
+      const maxX = (!isPortrait || inView) ? viewRight : sceneRight;
       let dx = 0, dy = 0;
-      if (r.left < left) dx = left - r.left;
-      if (r.right > right) dx = right - r.right;
+      if (r.left < minX) dx = minX - r.left;
+      if (r.right + dx > maxX) dx = maxX - r.right;
       if (r.top < top) dy = top - r.top;
-      if (r.bottom > bottom) dy = bottom - r.bottom;
-      tag.style.setProperty('--tx', dx + 'px');
-      tag.style.setProperty('--ty', dy + 'px');
-      void tag.offsetWidth;
-      tag.style.transition = '';
+      if (r.bottom + dy > bottom) dy = bottom - r.bottom;
+      items.push({
+        h, tag, secondary: h.classList.contains('hs-secondary-tag'),
+        baseL: r.left, baseT: r.top, w: r.width, hgt: r.height,
+        dx, dy, minX, maxX, inView
+      });
+    }
+    // Collision-separation pass for primary pills so they never overlap each other
+    const active = items.filter(it => !it.secondary && (!isPortrait || it.inView));
+    const gap = 6;
+    for (let pass = 0; pass < 8; pass++) {
+      let moved = false;
+      for (let i = 0; i < active.length; i++) {
+        for (let j = i + 1; j < active.length; j++) {
+          const a = active[i], b = active[j];
+          const aL = a.baseL + a.dx, aR = aL + a.w, aT = a.baseT + a.dy, aB = aT + a.hgt;
+          const bL = b.baseL + b.dx, bR = bL + b.w, bT = b.baseT + b.dy, bB = bT + b.hgt;
+          const ox = Math.min(aR, bR) - Math.max(aL, bL) + gap;
+          const oy = Math.min(aB, bB) - Math.max(aT, bT) + gap;
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (oy <= ox) {
+              const half = oy / 2;
+              if (aT <= bT) { a.dy -= half; b.dy += half; } else { a.dy += half; b.dy -= half; }
+            } else {
+              const half = ox / 2;
+              if (aL <= bL) { a.dx -= half; b.dx += half; } else { a.dx += half; b.dx -= half; }
+            }
+            for (const it of [a, b]) {
+              if (it.baseL + it.dx < it.minX) it.dx = it.minX - it.baseL;
+              if (it.baseL + it.dx + it.w > it.maxX) it.dx = it.maxX - it.w - it.baseL;
+              if (it.baseT + it.dy < top) it.dy = top - it.baseT;
+              if (it.baseT + it.dy + it.hgt > bottom) it.dy = bottom - it.hgt - it.baseT;
+            }
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    for (const it of items) {
+      it.tag.style.setProperty('--tx', it.dx.toFixed(1) + 'px');
+      it.tag.style.setProperty('--ty', it.dy.toFixed(1) + 'px');
+      void it.tag.offsetWidth;
+      it.tag.style.transition = '';
     }
   }
   function showLabels() {
@@ -992,7 +1192,8 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     armLabels();
   }
   function introRevealLabels() {
-    if (!phoneLabelIdle() || current) { armLabels(); return; }
+    if (current) return;
+    if (!phoneLabelIdle()) { showDesktopHint(); return; }
     showLabels();                                          // phone: labels + glow stay on permanently
   }
   function armLabels() {
@@ -1501,12 +1702,16 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     loadClip('push'); if (mobile) loadClip('fire');
     // 2) push-in through the doorway, scaled so its house matches the door-open house and its last frame matches the room scene
     centreScroll();
-    const S = house.getBoundingClientRect().width;
+    const hr = house.getBoundingClientRect(), sr = sceneEl.getBoundingClientRect();
+    const S = hr.width;
     const pW = vPush.offsetWidth || 1280, pH = vPush.offsetHeight || 720;
-    const k0 = S / pH, k1 = sceneEl.getBoundingClientRect().width / pW;
+    const k0 = S / pH, k1 = sr.width / pW;
+    const dx0 = (hr.left + hr.width / 2) - innerWidth / 2, dy0 = (hr.top + hr.height / 2) - innerHeight / 2;
+    const dx1 = (sr.left + sr.width / 2) - innerWidth / 2, dy1 = (sr.top + sr.height / 2) - innerHeight / 2;
     const setScale = p => {
       const e = p * p * (3 - 2 * p);                         // smoothstep
-      vPush.style.transform = `scale(${k0 + (k1 - k0) * e})`;
+      const tx = dx0 + (dx1 - dx0) * e, ty = dy0 + (dy1 - dy0) * e;
+      vPush.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${k0 + (k1 - k0) * e})`;
       const w = Math.min(1, Math.max(0, (p - .70) / .23)); const f = w * w * (3 - 2 * w); wbg.style.opacity = 1 - f;
       if (!mobile) vPush.style.setProperty('--ea', 1 - f);
     };
@@ -1615,18 +1820,19 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
       } catch (err) {}
     });
   }
-  let ytBox = null, ytBoxArmed = false;
   function closeYtLightbox() {
     if (!ytBox) return;
     ytBox.remove();
     ytBox = null;
     ytBoxArmed = false;
-    document.documentElement.classList.remove('yt-lightbox-open');
+    if (!imgBox) document.documentElement.classList.remove('yt-lightbox-open');
     document.removeEventListener('keydown', onYtLightboxKey);
   }
-  function onYtLightboxKey(e) { if (e.key === 'Escape') closeYtLightbox(); }
+  function onYtLightboxKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeYtLightbox(); } }
   function openYtLightbox(id, title) {
+    if (imgBox) closeImgLightbox();
     if (ytBox) closeYtLightbox();
+    const isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches;
     ytBox = document.createElement('div');
     ytBox.className = 'yt-lightbox';
     ytBox.setAttribute('role', 'dialog');
@@ -1637,28 +1843,76 @@ noscript .ns{position:fixed;inset:0;z-index:20;background:#fff;display:grid;plac
     close.className = 'yt-lightbox-close';
     close.setAttribute('aria-label', 'Close video');
     close.textContent = '\u00d7';
-    const iframe = proofYtIframe(id, title, 'autoplay=1&mute=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin));
-    nudgeYtPlay(iframe);
+    const params = (isTouch ? 'autoplay=1&mute=1&playsinline=1&enablejsapi=1&origin=' : 'autoplay=1&playsinline=1&enablejsapi=1&origin=') + encodeURIComponent(location.origin);
+    const iframe = proofYtIframe(id, title, params);
+    if (isTouch) nudgeYtPlay(iframe);
     ytBox.append(iframe, close);
     document.documentElement.classList.add('yt-lightbox-open');
     document.body.appendChild(ytBox);
-    close.addEventListener('click', e => { if (ytBoxArmed) closeYtLightbox(); });
+    close.addEventListener('click', () => { if (ytBoxArmed) closeYtLightbox(); });
     ytBox.addEventListener('click', e => { if (ytBoxArmed && e.target === ytBox) closeYtLightbox(); });
     document.addEventListener('keydown', onYtLightboxKey);
-    setTimeout(() => { ytBoxArmed = true; }, 450);
+    setTimeout(() => { ytBoxArmed = true; }, isTouch ? 450 : 120);
+    close.focus({ preventScroll: true });
   }
-  addEventListener('hashchange', closeYtLightbox);
+
+  function closeImgLightbox() {
+    if (!imgBox) return;
+    imgBox.remove();
+    imgBox = null;
+    if (!ytBox) document.documentElement.classList.remove('yt-lightbox-open');
+    document.removeEventListener('keydown', onImgLightboxKey);
+  }
+  function onImgLightboxKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeImgLightbox(); } }
+  function openImgLightbox(imgEl) {
+    if (ytBox) closeYtLightbox();
+    if (imgBox) closeImgLightbox();
+    imgBox = document.createElement('div');
+    imgBox.className = 'yt-lightbox img-lightbox';
+    imgBox.setAttribute('role', 'dialog');
+    imgBox.setAttribute('aria-modal', 'true');
+    imgBox.setAttribute('aria-label', imgEl.alt || 'Enlarged proof image');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'yt-lightbox-close';
+    close.setAttribute('aria-label', 'Close image');
+    close.textContent = '\u00d7';
+    const big = document.createElement('img');
+    big.className = 'zoom-img';
+    big.src = imgEl.currentSrc || imgEl.src;
+    big.alt = imgEl.alt || '';
+    imgBox.append(big, close);
+    document.documentElement.classList.add('yt-lightbox-open');
+    document.body.appendChild(imgBox);
+    close.addEventListener('click', closeImgLightbox);
+    imgBox.addEventListener('click', e => { if (e.target === imgBox) closeImgLightbox(); });
+    document.addEventListener('keydown', onImgLightboxKey);
+    close.focus({ preventScroll: true });
+  }
+
+  addEventListener('hashchange', () => { closeYtLightbox(); closeImgLightbox(); });
   document.addEventListener('click', e => {
     const btn = e.target.closest('.proof-yt-facade');
-    if (!btn) return;
-    const id = btn.getAttribute('data-yt');
-    if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
-    e.preventDefault();
-    if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    if (btn) {
+      const id = btn.getAttribute('data-yt');
+      if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+      e.preventDefault();
       openYtLightbox(id, btn.getAttribute('data-title'));
       return;
     }
-    btn.replaceWith(proofYtIframe(id, btn.getAttribute('data-title'), 'autoplay=1&playsinline=1'));
+    const proofImg = e.target.closest('#sec-testimonials .proof-col figure:not(.proof-video) img');
+    if (proofImg) {
+      e.preventDefault();
+      openImgLightbox(proofImg);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const proofImg = e.target.closest('#sec-testimonials .proof-col figure:not(.proof-video) img');
+    if (proofImg) {
+      e.preventDefault();
+      openImgLightbox(proofImg);
+    }
   });
 })();
 </script>

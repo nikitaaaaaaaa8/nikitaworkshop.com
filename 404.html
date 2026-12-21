@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nikita Workshop</title>
+<meta name="robots" content="noindex">
+<script>
+(function () {
+  var p = location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  var routes = {
+    photo: 'photo',
+    video: 'photo',
+    drone: 'drone',
+    social: 'social',
+    marketing: 'social',
+    computer: 'social',
+    ai: 'ai',
+    business: 'ai',
+    contact: 'contact',
+    testimonials: 'testimonials',
+    reviews: 'testimonials'
+  };
+  if (p === 'card') { location.replace('/'); return; }
+  var target = routes[p];
+  location.replace(target ? '/#/' + target : '/');
+})();
+</script>
+</head>
+<body><a href="/">Nikita Workshop</a></body>
+</html>
